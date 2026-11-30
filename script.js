@@ -413,7 +413,7 @@
   /* ---------------------------------------------------------
      3. Loader
      --------------------------------------------------------- */
-  const statuses = ["Loading the map…", "Raising the buildings…", "Laying the streets…", "Setting the clock to Accra…", "Opening the markets…", "Welcome to Osu."];
+  const statuses = ["Loading the map…", "Raising the buildings…", "Laying the streets…", "Setting the clock to Accra…", "Opening the markets…", "Welcome."];
   const loadCount = $("#loadCount"), loadBar = $("#loadBar"), loadStatus = $("#loadStatus");
   const loadStart = performance.now();
   let cityReady = false, loaded = false;
@@ -510,7 +510,7 @@
      7. Manifesto word-by-word reveal
      --------------------------------------------------------- */
   const manifesto = $("#manifesto");
-  const accentWords = new Set(["exists."]);
+  const accentWords = new Set(["real", "YOLO"]);
   manifesto.innerHTML = manifesto.textContent.trim().split(/\s+/)
     .map((w) => `<span class="w${accentWords.has(w) ? " accent" : ""}">${w}</span>`).join(" ");
   const words = $$(".w", manifesto);

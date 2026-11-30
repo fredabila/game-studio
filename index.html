@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>YOLO — Buzz Innovations Ltd</title>
-  <meta name="description" content="Buzz Innovations Ltd makes YOLO, a free life simulation set in real cities built from OpenStreetMap and running on the real clock. Play in your browser: Accra, Lagos, Nairobi and more." />
+  <title>Buzz Innovations — Game Studio</title>
+  <meta name="description" content="Buzz Innovations Ltd is a game studio building worlds out of the real one. Our current game, YOLO, is a free life simulation set in real cities on the real clock: Accra, Lagos, Nairobi and more." />
   <meta name="theme-color" content="#020617" />
   <!-- Link previews (Open Graph / Twitter). Once this page has a domain, make og:image absolute and add og:url. -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Buzz Innovations Ltd" />
-  <meta property="og:title" content="YOLO — You only live once. So live it twice." />
-  <meta property="og:description" content="A free life simulation in real cities, on the real clock. Accra, Lagos, Nairobi and more, in your browser. From Buzz Innovations Ltd." />
+  <meta property="og:title" content="Buzz Innovations — Game studio" />
+  <meta property="og:description" content="We build games out of the real world. Now playing: YOLO, a free life simulation in real cities, on the real clock." />
   <meta property="og:image" content="assets/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="YOLO by Buzz Innovations: a 3D model of Osu, Accra at dusk built from OpenStreetMap, with the line You only live once. So live it twice." />
+  <meta property="og:image:alt" content="Buzz Innovations game studio. A 3D model of Osu, Accra at dusk from the studio's current game, YOLO." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="YOLO — You only live once. So live it twice." />
-  <meta name="twitter:description" content="A free life simulation in real cities, on the real clock. Play in your browser." />
+  <meta name="twitter:title" content="Buzz Innovations — Game studio" />
+  <meta name="twitter:description" content="We build games out of the real world. Now playing: YOLO." />
   <meta name="twitter:image" content="assets/og-image.jpg" />
   <link rel="icon" href="assets/favicon-64.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -32,7 +32,7 @@
   <div class="loader" aria-hidden="true">
     <div class="loader__top mono">
       <span>Buzz Innovations Ltd</span>
-      <span>Map data © OpenStreetMap</span>
+      <span>Game studio</span>
     </div>
     <div class="loader__count"><span id="loadCount">000</span><i>%</i></div>
     <div class="loader__bar"><span id="loadBar"></span></div>
@@ -49,24 +49,23 @@
       <span>Buzz<em>Innovations</em></span>
     </a>
     <nav class="nav__links" aria-label="Primary">
-      <a href="#world" data-hover>The game</a>
-      <a href="#life" data-hover>Your life</a>
-      <a href="#cities" data-hover>Cities</a>
-      <a href="#developers" data-hover>Developers</a>
       <a href="#studio" data-hover>Studio</a>
+      <a href="#yolo" data-hover>YOLO</a>
+      <a href="#developers" data-hover>Platform</a>
+      <a href="#approach" data-hover>How we work</a>
     </nav>
-    <a href="https://yologame.site/" class="btn btn--small btn--accent" data-hover="Play">Play free</a>
+    <a href="https://yologame.site/" class="btn btn--small btn--accent" data-hover="Play">Play YOLO</a>
     <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
   </header>
   <div class="mobile-menu" aria-hidden="true">
-    <a href="#world">The game</a><a href="#life">Your life</a><a href="#cities">Cities</a><a href="#developers">Developers</a><a href="#studio">Studio</a><a href="https://yologame.site/">Play free →</a>
+    <a href="#studio">Studio</a><a href="#yolo">YOLO</a><a href="#developers">Platform</a><a href="#approach">How we work</a><a href="https://yologame.site/">Play YOLO →</a>
   </div>
 
   <main id="top">
 
     <!-- HERO -->
     <section class="hero" id="hero">
-      <canvas id="world" class="hero__canvas" aria-label="3D model of a real neighbourhood built from OpenStreetMap, lit for the time of day"></canvas>
+      <canvas id="world" class="hero__canvas" aria-label="A scene from YOLO: 3D model of a real neighbourhood built from OpenStreetMap, lit for the time of day"></canvas>
       <div class="hero__shade"></div>
 
       <div class="hud hud--tl mono">
@@ -81,18 +80,20 @@
       </div>
 
       <div class="hero__content">
-        <p class="eyebrow mono reveal-up">Buzz Innovations Ltd presents</p>
-        <h1 class="hero__title" aria-label="YOLO">
-          <span class="split">Y</span><span class="split">O</span><span class="split">L</span><span class="split">O</span>
+        <p class="eyebrow mono reveal-up">Buzz Innovations Ltd · Game studio</p>
+        <h1 class="hero__title hero__title--studio">
+          <span class="row"><span class="split">We build games</span></span>
+          <span class="row"><span class="split">out of <em>the real world.</em></span></span>
         </h1>
-        <p class="hero__sub reveal-up">You only live once. <em>So live it twice.</em><br />A free life simulation in real cities, on the real clock.</p>
+        <p class="hero__sub reveal-up">Real streets, real clocks, real neighbours.<br />Now playing: <b>YOLO</b>, a free life simulation set in real cities.</p>
         <div class="hero__ctas reveal-up">
-          <a href="https://yologame.site/" class="btn btn--accent" data-hover="Play">Play free in your browser</a>
-          <a href="#world" class="btn btn--ghost" data-hover="Explore">See how it works ↓</a>
+          <a href="#yolo" class="btn btn--accent" data-hover="Meet">Meet YOLO ↓</a>
+          <a href="https://yologame.site/" class="btn btn--ghost" data-hover="Play">Play YOLO free</a>
         </div>
       </div>
 
       <div class="timebar mono">
+        <div class="timebar__kicker"><span>Live scene from YOLO</span><a href="#yolo" class="u">About the game</a></div>
         <div class="citypick" role="group" aria-label="Choose a neighbourhood">
           <button class="chip is-on" data-city="osu" data-hover="Osu">Osu · Accra</button>
           <button class="chip" data-city="yaba" data-hover="Yaba">Yaba · Lagos</button>
@@ -106,39 +107,65 @@
         <button id="syncTime" class="chip" data-hover="Sync">Use the real clock</button>
       </div>
 
-      <a href="#world" class="scroll-cue mono" aria-label="Scroll down"><span>Scroll</span><i></i></a>
+      <a href="#studio" class="scroll-cue mono" aria-label="Scroll down"><span>Scroll</span><i></i></a>
     </section>
 
     <!-- MARQUEE -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee__track">
-        <span>Get a job</span><b>✦</b><span>Rent a room</span><b>✦</b><span>Run a business</span><b>✦</b><span>Take a trotro</span><b>✦</b><span>Vote for your council</span><b>✦</b><span>Live it twice</span><b>✦</b>
-        <span>Get a job</span><b>✦</b><span>Rent a room</span><b>✦</b><span>Run a business</span><b>✦</b><span>Take a trotro</span><b>✦</b><span>Vote for your council</span><b>✦</b><span>Live it twice</span><b>✦</b>
+        <span>Real places</span><b>✦</b><span>Real time</span><b>✦</b><span>Real people</span><b>✦</b><span>Open map data</span><b>✦</b><span>Free to play</span><b>✦</b><span>Now playing: YOLO</span><b>✦</b>
+        <span>Real places</span><b>✦</b><span>Real time</span><b>✦</b><span>Real people</span><b>✦</b><span>Open map data</span><b>✦</b><span>Free to play</span><b>✦</b><span>Now playing: YOLO</span><b>✦</b>
       </div>
     </div>
 
     <!-- MANIFESTO -->
-    <section class="manifesto" id="world">
-      <div class="section-tag mono">The game</div>
+    <section class="manifesto" id="studio">
+      <div class="section-tag mono">The studio</div>
       <p class="manifesto__text" id="manifesto">
-        YOLO is a second life in a real place. The neighbourhood you play in is the one that exists. The sun sets when it sets there, markets open in the morning, and Sunday is Sunday. You start with a room and a little money. What you make of it is up to you.
+        Buzz Innovations makes games that take place in the world you actually live in. Our streets come from real maps. Our clocks keep real time. Our players are real neighbours. YOLO is the first of those worlds.
       </p>
       <div class="manifesto__meta">
         <div class="meta-card reveal-up">
           <span class="mono">Real places</span>
           <h3>Built from the map</h3>
-          <p>Streets, buildings, shops, churches and mosques come from OpenStreetMap. Walk up to the front door of a building that really stands there.</p>
+          <p>We build our cities from OpenStreetMap: the streets, buildings, shops, churches and mosques that really stand there.</p>
         </div>
         <div class="meta-card reveal-up">
-          <span class="mono">Real clock</span>
-          <h3>The city keeps its hours</h3>
-          <p>The clock is your city's clock. Shops keep real opening hours, night falls when it falls there, and rent is due every seven real days.</p>
+          <span class="mono">Real time</span>
+          <h3>Worlds that keep the clock</h3>
+          <p>Our worlds run on the local time of the place they're set. Night falls when it falls there, and shops keep real hours.</p>
         </div>
         <div class="meta-card reveal-up">
-          <span class="mono">Real people</span>
-          <h3>Never alone in the city</h3>
-          <p>Players in the same city see each other. Chat, visit each other's homes, share rides, and send money or gifts.</p>
+          <span class="mono">Open to everyone</span>
+          <h3>Free, in the browser</h3>
+          <p>No download and no price tag. Our games run in a modern browser on phones, tablets and computers.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- FEATURED GAME -->
+    <section class="feature" id="yolo">
+      <div class="feature__glow" aria-hidden="true"></div>
+      <div class="feature__head">
+        <div class="section-tag mono">Featured game · Out now</div>
+        <h2 class="feature__logo" aria-label="YOLO">YOLO</h2>
+        <p class="feature__tag">You only live once. <em>So live it twice.</em></p>
+      </div>
+      <div class="feature__body">
+        <div class="feature__copy">
+          <p class="lead reveal-up">YOLO is a second life in a real place. The neighbourhood you play in is the one that exists. The sun sets when it sets there, markets open in the morning, and Sunday is Sunday. You start with a room and a little money. What you make of it is up to you.</p>
+          <div class="hero__ctas feature__ctas reveal-up">
+            <a href="https://yologame.site/" class="btn btn--accent" data-hover="Play">Play YOLO free</a>
+            <a href="https://yologame.site/about/" class="btn btn--ghost" data-hover="About">About YOLO</a>
+          </div>
+        </div>
+        <dl class="facts reveal-up">
+          <div><dt class="mono">Genre</dt><dd>Life simulation, open world, multiplayer</dd></div>
+          <div><dt class="mono">Platforms</dt><dd>Web browser on Android, iOS, Windows, macOS and Linux</dd></div>
+          <div><dt class="mono">Price</dt><dd>Free to play</dd></div>
+          <div><dt class="mono">Set in</dt><dd>Accra, Kumasi, Lagos, Abuja, Nairobi, Johannesburg, Dakar, Cairo, and six cities beyond Africa</dd></div>
+          <div><dt class="mono">Play at</dt><dd><a href="https://yologame.site/" class="u">yologame.site</a></dd></div>
+        </dl>
       </div>
     </section>
 
@@ -154,7 +181,7 @@
     <section class="systems" id="life">
       <div class="systems__sticky">
         <div class="systems__head">
-          <div class="section-tag mono">Your life</div>
+          <div class="section-tag mono">YOLO · Your life</div>
           <h2 class="h2">Everyday life,<br /><em>all of it.</em></h2>
           <div class="systems__progress"><span id="sysProgress"></span></div>
         </div>
@@ -220,7 +247,7 @@
     <!-- LIVE IT TWICE -->
     <section class="onelife">
       <div class="onelife__inner">
-        <div class="section-tag mono">The idea</div>
+        <div class="section-tag mono">YOLO · The idea</div>
         <h2 class="onelife__title">
           <span class="line"><span>You only live once.</span></span>
           <span class="line"><span><em>So live it twice.</em></span></span>
@@ -241,7 +268,7 @@
     <!-- CITIES -->
     <section class="cities" id="cities">
       <div class="cities__head">
-        <div class="section-tag mono">Where you can live</div>
+        <div class="section-tag mono">YOLO · Where you can live</div>
         <h2 class="h2">Sixteen places.<br /><em>Their own clocks.</em></h2>
         <p class="cities__note">Each place runs on its local time. These are the times there right now.<br /><span class="legend"><span><i class="city__sky day"></i>Day</span><span><i class="city__sky dusk"></i>Dawn or dusk</span><span><i class="city__sky night"></i>Night</span></span></p>
       </div>
@@ -251,9 +278,9 @@
     <!-- DEVELOPERS -->
     <section class="devs" id="developers">
       <div class="devs__copy">
-        <div class="section-tag mono">Developers</div>
+        <div class="section-tag mono">Platform</div>
         <h2 class="h2">Build on a<br /><em>living city.</em></h2>
-        <p class="lead reveal-up">Apps in YOLO are web pages that run on every player's in-game phone. Ride-hailing, delivery, bookings, loyalty points: build them with the SDK, test against sandbox data, then submit them to the in-game App Store.</p>
+        <p class="lead reveal-up">Our worlds are platforms too. Apps in YOLO are web pages that run on every player's in-game phone. Ride-hailing, delivery, bookings, loyalty points: build them with the SDK, test against sandbox data, then submit them to the in-game App Store.</p>
         <a href="https://yologame.site/developers/" class="btn btn--ghost reveal-up" data-hover="Docs">Read the developer reference →</a>
       </div>
       <div class="code reveal-up" aria-label="Example code from the YOLO developer reference">
@@ -269,15 +296,15 @@ Yolo.<span class="f">on</span>(<span class="s">'trip'</span>, (t) =&gt; <span cl
     </section>
 
     <!-- STUDIO -->
-    <section class="studio" id="studio">
+    <section class="studio" id="approach">
       <div class="studio__left">
-        <div class="section-tag mono">The studio</div>
-        <h2 class="h2">Buzz Innovations Ltd.<br /><em>We make YOLO.</em></h2>
+        <div class="section-tag mono">How we work</div>
+        <h2 class="h2">Buzz Innovations Ltd.<br /><em>How we build.</em></h2>
       </div>
       <div class="studio__right">
-        <p class="lead reveal-up">We're building a second life you can live in the cities people really live in, starting with the streets of Accra, Lagos and Nairobi.</p>
+        <p class="lead reveal-up">We're building games you can live in, set in the cities people really live in, starting with the streets of Accra, Lagos and Nairobi.</p>
         <div class="pillars">
-          <div class="pillar reveal-up"><span class="mono">Free</span><h4>On any device</h4><p>YOLO runs in a modern browser on phones, tablets and computers. No download, no price tag.</p></div>
+          <div class="pillar reveal-up"><span class="mono">Free</span><h4>On any device</h4><p>Our games run in a modern browser on phones, tablets and computers. No download, no price tag.</p></div>
           <div class="pillar reveal-up"><span class="mono">Open</span><h4>Built on open data</h4><p>Our cities come from OpenStreetMap, mapped by the people who know those streets best.</p></div>
           <div class="pillar reveal-up"><span class="mono">Safe</span><h4>Moderated by people</h4><p>Block anyone in one tap. Reports reach a moderator with the conversation, and we act on abuse within 24 hours. No gore, no explicit content.</p></div>
         </div>
@@ -286,7 +313,7 @@ Yolo.<span class="f">on</span>(<span class="s">'trip'</span>, (t) =&gt; <span cl
 
     <!-- FAQ -->
     <section class="faq" id="faq">
-      <div class="section-tag mono">Questions</div>
+      <div class="section-tag mono">YOLO · Questions</div>
       <div class="faq__list">
         <details class="reveal-up" open><summary>Is YOLO free?</summary><p>Yes. It is free to play in a browser, on any device.</p></details>
         <details class="reveal-up"><summary>Do I need to download anything?</summary><p>No. It runs in a modern browser on phones, tablets and computers. Make an account to keep your life and play it on any device.</p></details>
@@ -298,23 +325,23 @@ Yolo.<span class="f">on</span>(<span class="s">'trip'</span>, (t) =&gt; <span cl
     <!-- PLAY -->
     <section class="join" id="play">
       <div class="join__glow"></div>
-      <div class="section-tag mono">Your second life</div>
-      <h2 class="join__title">Start your<br /><em>life.</em></h2>
-      <p class="join__sub">Pick a city, get a room and a little money, and see where it goes. It's free and it runs right in your browser.</p>
+      <div class="section-tag mono">Our current game</div>
+      <h2 class="join__title">Start your<br /><em>second life.</em></h2>
+      <p class="join__sub">YOLO is out now. Pick a city, get a room and a little money, and see where it goes. It's free and it runs right in your browser.</p>
       <div class="join__ctas">
         <a href="https://yologame.site/" class="btn btn--accent btn--big" data-hover="Play">Play YOLO free →</a>
         <a href="https://yologame.site/help/" class="btn btn--ghost btn--big" data-hover="Help">Help and FAQ</a>
       </div>
-      <p class="join__msg mono">Questions or a problem? Write to <span class="select">support@yologame.site</span></p>
+      <p class="join__msg mono">Questions or a problem with YOLO? Write to <span class="select">support@yologame.site</span></p>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="footer__big" aria-hidden="true">YOLO</div>
+    <div class="footer__big" aria-hidden="true">BUZZ</div>
     <div class="footer__row">
       <span>© <span id="year">2026</span> Buzz Innovations Ltd. Map data © <a href="https://www.openstreetmap.org/copyright" class="u">OpenStreetMap contributors</a> (ODbL).</span>
       <nav class="footer__links" aria-label="Footer">
-        <a href="https://yologame.site/" data-hover>Play</a>
+        <a href="https://yologame.site/" data-hover>Play YOLO</a>
         <a href="https://yologame.site/about/" data-hover>About</a>
         <a href="https://yologame.site/help/" data-hover>Help</a>
         <a href="https://yologame.site/developers/" data-hover>Developers</a>
