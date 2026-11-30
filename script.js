@@ -160,7 +160,7 @@
           float on = step(0.48, h21(id + floor(vWP.xz / 23.0) * 7.31));
           vec3 wc = mix(vec3(1.0, 0.68, 0.38), vec3(0.75, 0.82, 1.0), step(0.85, h21(id.yx + 3.7)));
           totalEmissiveRadiance += uNight * wall * win * on * wc * 2.2;
-          totalEmissiveRadiance += vGlow * vec3(0.49, 0.30, 1.0) * (0.35 + 2.2 * uNight);`);
+          totalEmissiveRadiance += vGlow * vec3(0.83, 0.62, 0.2) * (0.3 + 2.0 * uNight);`);
     };
     const roadMat = new T.MeshStandardMaterial({ color: 0x5a5560, roughness: 1, emissive: 0x000000, polygonOffset: true, polygonOffsetFactor: -2 });
 
@@ -168,7 +168,7 @@
     const AGENTS = 260;
     const agents = new T.InstancedMesh(new T.SphereGeometry(1.9, 8, 6), new T.MeshBasicMaterial({ toneMapped: false }), AGENTS);
     agents.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    const brand = [0xff4d9d, 0xffd23f, 0x3ddcf0, 0x3be08a, 0x9c7bff];
+    const brand = [0xd4af37, 0xf3e5ab, 0x22d3ee, 0x4ade80, 0x3b82f6];
     for (let i = 0; i < AGENTS; i++) agents.setColorAt(i, new T.Color(brand[i % brand.length]).multiplyScalar(1.6));
     scene.add(agents);
     let agentState = [], roadLines = [];
@@ -272,8 +272,8 @@
 
     // Lighting for a sun direction
     const C = (r, g, b) => new T.Color(r, g, b);
-    const horDay = C(0.62, 0.72, 0.88), horNight = C(0.02, 0.022, 0.05), horDusk = C(1.0, 0.42, 0.38);
-    const zenDay = C(0.16, 0.32, 0.68), zenNight = C(0.004, 0.006, 0.02), zenDusk = C(0.26, 0.16, 0.48);
+    const horDay = C(0.62, 0.72, 0.88), horNight = C(0.015, 0.025, 0.06), horDusk = C(1.0, 0.58, 0.3);
+    const zenDay = C(0.16, 0.32, 0.68), zenNight = C(0.003, 0.008, 0.03), zenDusk = C(0.07, 0.12, 0.3);
     const sunLow = C(1.0, 0.42, 0.18), sunHigh = C(1.0, 0.94, 0.86);
     function applySun(v) {
       const e = v.y;
@@ -564,8 +564,8 @@
   /* ---------------------------------------------------------
      11. "Your life" card animations (2D canvas)
      --------------------------------------------------------- */
-  const PINK = "255,77,157", PURP = "124,77,255", YEL = "255,210,63", CYAN = "61,220,240", GRN = "59,224,138", INK = "243,239,232";
-  const BG = "#0b0a10";
+  const PINK = "212,175,55", PURP = "59,130,246", YEL = "243,229,171", CYAN = "34,211,238", GRN = "74,222,128", INK = "248,250,252";
+  const BG = "#020617";
   const mono = "10px JetBrains Mono, monospace";
 
   const vizzes = {
@@ -591,10 +591,10 @@
         if (working) { earned += dt * 9.5; ctx.strokeStyle = `rgb(${PINK})`; ctx.beginPath(); ctx.arc(cx, cy, R, A(s0), A(day)); ctx.stroke(); }
         if (day < 0.01) earned = 0;
         ctx.fillStyle = `rgb(${YEL})`; ctx.beginPath(); ctx.arc(cx + Math.cos(A(day)) * R, cy + Math.sin(A(day)) * R, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.textAlign = "center"; ctx.fillStyle = `rgb(${INK})`; ctx.font = "600 28px Inter Tight, sans-serif"; ctx.fillText(fmt(day * 1440), cx, cy + 4);
+        ctx.textAlign = "center"; ctx.fillStyle = `rgb(${INK})`; ctx.font = "600 28px Plus Jakarta Sans, sans-serif"; ctx.fillText(fmt(day * 1440), cx, cy + 4);
         ctx.font = mono; ctx.fillStyle = working ? `rgb(${PINK})` : `rgba(${INK},0.5)`; ctx.fillText(working ? "ON SHIFT" : "OFF SHIFT", cx, cy + 24);
         ctx.textAlign = "left"; ctx.fillStyle = `rgba(${INK},0.6)`; ctx.fillText("TODAY'S PAY", 16, 24);
-        ctx.fillStyle = `rgb(${GRN})`; ctx.font = "600 18px Inter Tight, sans-serif"; ctx.fillText(`+ ${earned.toFixed(2)}`, 16, 46);
+        ctx.fillStyle = `rgb(${GRN})`; ctx.font = "600 18px Plus Jakarta Sans, sans-serif"; ctx.fillText(`+ ${earned.toFixed(2)}`, 16, 46);
       };
     },
     // Business: sales coming in
@@ -615,7 +615,7 @@
           ctx.fillStyle = g; ctx.fillRect(i * bw + bw * 0.18, base - bh, bw * 0.64, bh);
         });
         ctx.font = mono; ctx.textAlign = "left"; ctx.fillStyle = `rgba(${INK},0.6)`; ctx.fillText("YOUR RESTAURANT · SALES TODAY", 16, 24);
-        ctx.fillStyle = `rgb(${YEL})`; ctx.font = "600 18px Inter Tight, sans-serif"; ctx.fillText(total.toFixed(2), 16, 46);
+        ctx.fillStyle = `rgb(${YEL})`; ctx.font = "600 18px Plus Jakarta Sans, sans-serif"; ctx.fillText(total.toFixed(2), 16, 46);
       };
     },
     // Getting around: vehicles on a street grid
@@ -626,7 +626,7 @@
         return { horiz, lane: ((Math.random() * (horiz ? rows - 1 : cols - 1)) | 0) + 1, p: Math.random() * (horiz ? w : h), v: (30 + Math.random() * 60) * (Math.random() < 0.5 ? 1 : -1), kind: i % 4 };
       });
       return (t, dt) => {
-        ctx.fillStyle = "rgba(11,10,16,0.45)"; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(2,6,23,0.45)"; ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = `rgba(${INK},0.08)`; ctx.lineWidth = 6;
         for (let i = 1; i < cols; i++) { ctx.beginPath(); ctx.moveTo(i * gx, 0); ctx.lineTo(i * gx, h); ctx.stroke(); }
         for (let j = 1; j < rows; j++) { ctx.beginPath(); ctx.moveTo(0, j * gy); ctx.lineTo(w, j * gy); ctx.stroke(); }
@@ -653,7 +653,7 @@
       const venue = { x: w / 2, y: h / 2 + 10 };
       const ppl = Array.from({ length: 90 }, () => ({ x: Math.random() * w, y: Math.random() * h, hx: Math.random() * w, hy: 40 + Math.random() * (h - 40), vx: 0, vy: 0 }));
       return (t) => {
-        ctx.fillStyle = "rgba(11,10,16,0.4)"; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(2,6,23,0.4)"; ctx.fillRect(0, 0, w, h);
         const phase = (t % 12) / 12, gathering = phase < 0.55;
         const pulse = gathering ? smooth(0, 0.2, phase) : 1 - smooth(0.55, 0.75, phase);
         ctx.strokeStyle = `rgba(${PURP},${0.15 + pulse * 0.5})`; ctx.lineWidth = 1;
