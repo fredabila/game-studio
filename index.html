@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YOLO — Buzz Innovations Ltd</title>
+  <meta name="description" content="Buzz Innovations Ltd presents YOLO — a digital adaptation of the real world, built on realism. One life. One world. No resets." />
+  <meta name="theme-color" content="#0b0b0c" />
+  <meta property="og:title" content="YOLO — A digital adaptation of the world" />
+  <meta property="og:description" content="One life. One world. No resets. From Buzz Innovations Ltd." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-loading">
+
+  <!-- Preloader -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__top mono">
+      <span>BUZZ INNOVATIONS LTD</span>
+      <span>WORLD BUILD 0.9.4</span>
+    </div>
+    <div class="loader__count"><span id="loadCount">000</span><i>%</i></div>
+    <div class="loader__bar"><span id="loadBar"></span></div>
+    <div class="loader__status mono" id="loadStatus">Generating terrain…</div>
+  </div>
+
+  <!-- Custom cursor -->
+  <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"></span><span class="cursor__label mono"></span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Nav -->
+  <header class="nav">
+    <a href="#top" class="brand" aria-label="Buzz Innovations home">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M4 4h14a6 6 0 0 1 0 12H4zM4 16h16a6 6 0 0 1 0 12H4z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="26" cy="6" r="3" fill="var(--accent)"/></svg>
+      <span>Buzz<em>Innovations</em></span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#world" data-hover>The World</a>
+      <a href="#systems" data-hover>Systems</a>
+      <a href="#studio" data-hover>Studio</a>
+      <a href="#roadmap" data-hover>Roadmap</a>
+    </nav>
+    <a href="#join" class="btn btn--small" data-hover="Join">Join the Alpha</a>
+    <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+  <div class="mobile-menu" aria-hidden="true">
+    <a href="#world">The World</a><a href="#systems">Systems</a><a href="#studio">Studio</a><a href="#roadmap">Roadmap</a><a href="#join">Join the Alpha</a>
+  </div>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <canvas id="world" class="hero__canvas" aria-label="Real-time procedurally generated landscape"></canvas>
+      <div class="hero__shade"></div>
+
+      <div class="hud hud--tl mono">
+        <div><b>LAT</b> <span id="hudLat">51.4769° N</span></div>
+        <div><b>LON</b> <span id="hudLon">0.0005° W</span></div>
+        <div><b>ALT</b> <span id="hudAlt">0412 m</span></div>
+      </div>
+      <div class="hud hud--tr mono">
+        <div><b>SIM</b> <span class="live-dot"></span> RUNNING</div>
+        <div><b>FPS</b> <span id="hudFps">--</span></div>
+        <div><b>WIND</b> <span id="hudWind">12 km/h NW</span></div>
+      </div>
+
+      <div class="hero__content">
+        <p class="eyebrow mono reveal-up">Buzz Innovations Ltd presents</p>
+        <h1 class="hero__title" aria-label="YOLO">
+          <span class="split">Y</span><span class="split">O</span><span class="split">L</span><span class="split">O</span>
+        </h1>
+        <p class="hero__sub reveal-up">A digital adaptation of <em>the world</em>.<br />One life. No respawns. Everything is real.</p>
+        <div class="hero__ctas reveal-up">
+          <a href="#join" class="btn btn--accent" data-hover="Go">Join the Closed Alpha</a>
+          <a href="#world" class="btn btn--ghost" data-hover="Explore">Explore the world ↓</a>
+        </div>
+      </div>
+
+      <div class="timebar mono">
+        <div class="timebar__label">
+          <span>TIME OF DAY</span>
+          <output id="timeOut">18:15</output>
+        </div>
+        <input type="range" id="timeRange" min="0" max="1440" value="1095" step="1" aria-label="Scrub time of day in the simulation" data-hover="Drag" />
+        <button id="syncTime" class="chip" data-hover="Sync">Sync to my clock</button>
+      </div>
+
+      <a href="#world" class="scroll-cue mono" aria-label="Scroll down"><span>Scroll</span><i></i></a>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Real weather</span><b>✦</b><span>Real physics</span><b>✦</b><span>Real economies</span><b>✦</b><span>Real consequences</span><b>✦</b><span>One life</span><b>✦</b>
+        <span>Real weather</span><b>✦</b><span>Real physics</span><b>✦</b><span>Real economies</span><b>✦</b><span>Real consequences</span><b>✦</b><span>One life</span><b>✦</b>
+      </div>
+    </div>
+
+    <!-- MANIFESTO -->
+    <section class="manifesto" id="world">
+      <div class="section-tag mono"><span>01</span> The World</div>
+      <p class="manifesto__text" id="manifesto">
+        We didn't build a game world. We adapted ours. Every river follows real terrain. Every storm is born from pressure, heat and wind. Every choice you make echoes — because in YOLO, you only live once.
+      </p>
+      <div class="manifesto__meta">
+        <div class="meta-card reveal-up">
+          <span class="mono">Principle</span>
+          <h3>Simulated, not scripted</h3>
+          <p>No invisible walls, no loading screens, no canned events. The world runs whether you're watching or not.</p>
+        </div>
+        <div class="meta-card reveal-up">
+          <span class="mono">Principle</span>
+          <h3>Permanence by design</h3>
+          <p>Burn a bridge and it stays burned. Plant a forest and your grandchildren will walk through it.</p>
+        </div>
+        <div class="meta-card reveal-up">
+          <span class="mono">Principle</span>
+          <h3>Realism you can feel</h3>
+          <p>Weight, fatigue, hunger, cold. The body you inhabit obeys the same rules as yours.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+      <div class="stat reveal-up"><span class="stat__num" data-count="1">0</span><span class="stat__unit">:1</span><p>Target scale — continents mapped from real elevation data</p></div>
+      <div class="stat reveal-up"><span class="stat__num" data-count="24">0</span><span class="stat__unit">h</span><p>Day cycle locked to real-world time zones</p></div>
+      <div class="stat reveal-up"><span class="stat__num" data-count="12">0</span><span class="stat__unit">k+</span><p>Species planned, from soil microbes to apex predators</p></div>
+      <div class="stat reveal-up"><span class="stat__num" data-count="1">0</span><span class="stat__unit">life</span><p>No respawns. When it's over, your legacy carries on.</p></div>
+    </section>
+
+    <!-- SYSTEMS (horizontal scroll) -->
+    <section class="systems" id="systems">
+      <div class="systems__sticky">
+        <div class="systems__head">
+          <div class="section-tag mono"><span>02</span> World Systems</div>
+          <h2 class="h2">Six engines.<br /><em>One living planet.</em></h2>
+          <div class="systems__progress"><span id="sysProgress"></span></div>
+        </div>
+        <div class="systems__track" id="sysTrack">
+          <article class="sys-card" data-hover="View">
+            <canvas class="sys-viz" data-viz="wind"></canvas>
+            <div class="sys-card__body">
+              <span class="mono sys-card__idx">SYS / 01</span>
+              <h3>Atmosphere</h3>
+              <p>Volumetric weather driven by pressure fronts, humidity and temperature. Storms form, travel and die on their own schedule.</p>
+              <ul class="mono"><li>Global wind field</li><li>Precipitation & erosion</li><li>Seasonal climate</li></ul>
+            </div>
+          </article>
+          <article class="sys-card" data-hover="View">
+            <canvas class="sys-viz" data-viz="terrain"></canvas>
+            <div class="sys-card__body">
+              <span class="mono sys-card__idx">SYS / 02</span>
+              <h3>Terrain</h3>
+              <p>Landscapes reconstructed from real elevation data, then refined by simulated hydraulic erosion down to the pebble.</p>
+              <ul class="mono"><li>Real-world heightfields</li><li>Dynamic rivers</li><li>Deformable ground</li></ul>
+            </div>
+          </article>
+          <article class="sys-card" data-hover="View">
+            <canvas class="sys-viz" data-viz="flock"></canvas>
+            <div class="sys-card__body">
+              <span class="mono sys-card__idx">SYS / 03</span>
+              <h3>Ecology</h3>
+              <p>Food webs that balance — and collapse. Overhunt the valley and the wolves move on. Then the deer. Then the forest changes.</p>
+              <ul class="mono"><li>Predator / prey dynamics</li><li>Migration</li><li>Plant succession</li></ul>
+            </div>
+          </article>
+          <article class="sys-card" data-hover="View">
+            <canvas class="sys-viz" data-viz="market"></canvas>
+            <div class="sys-card__body">
+              <span class="mono sys-card__idx">SYS / 04</span>
+              <h3>Economy</h3>
+              <p>Every price is a negotiation between scarcity and desire. Supply chains span the map, and a single drought can move markets.</p>
+              <ul class="mono"><li>Player-driven trade</li><li>Real supply chains</li><li>Scarcity pricing</li></ul>
+            </div>
+          </article>
+          <article class="sys-card" data-hover="View">
+            <canvas class="sys-viz" data-viz="physics"></canvas>
+            <div class="sys-card__body">
+              <span class="mono sys-card__idx">SYS / 05</span>
+              <h3>Physics</h3>
+              <p>Mass, momentum and material strength on everything. Structures carry real loads. Bodies tire, bruise and heal.</p>
+              <ul class="mono"><li>Structural integrity</li><li>Biomechanics</li><li>Fluid & fire</li></ul>
+            </div>
+          </article>
+          <article class="sys-card" data-hover="View">
+            <canvas class="sys-viz" data-viz="society"></canvas>
+            <div class="sys-card__body">
+              <span class="mono sys-card__idx">SYS / 06</span>
+              <h3>Society</h3>
+              <p>Thousands of residents with memories, routines and grudges. Reputation travels by word of mouth — at walking speed.</p>
+              <ul class="mono"><li>Persistent NPC memory</li><li>Emergent politics</li><li>Generational legacy</li></ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONE LIFE -->
+    <section class="onelife">
+      <div class="onelife__inner">
+        <div class="section-tag mono"><span>03</span> The Rule</div>
+        <h2 class="onelife__title">
+          <span class="line"><span>You only</span></span>
+          <span class="line"><span><em>live once.</em></span></span>
+        </h2>
+        <div class="onelife__grid">
+          <p class="reveal-up">Death in YOLO is permanent. Your character's story ends — but the world remembers. The house you built, the people you helped, the debts you left behind. A new life begins as someone else, in a world shaped by everyone who came before.</p>
+          <div class="heartbeat reveal-up" aria-hidden="true">
+            <svg viewBox="0 0 600 120" preserveAspectRatio="none"><path id="ecg" d="M0 60 H170 L190 60 L205 20 L222 100 L238 40 L250 60 H600" /></svg>
+            <div class="heartbeat__meta mono"><span>VITALS</span><span id="bpm">72 BPM</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDIO -->
+    <section class="studio" id="studio">
+      <div class="studio__left">
+        <div class="section-tag mono"><span>04</span> The Studio</div>
+        <h2 class="h2">Buzz Innovations Ltd.<br /><em>Engineers of reality.</em></h2>
+      </div>
+      <div class="studio__right">
+        <p class="lead reveal-up">We're an independent studio of engineers, scientists and storytellers obsessed with one question: how close can a digital world get to the real one?</p>
+        <div class="pillars">
+          <div class="pillar reveal-up"><span class="mono">A</span><h4>Science first</h4><p>We prototype with real data — climate models, geology, population studies — before we write a line of gameplay.</p></div>
+          <div class="pillar reveal-up"><span class="mono">B</span><h4>Built in the open</h4><p>Our community playtests every system. Feedback shapes the world, build by build.</p></div>
+          <div class="pillar reveal-up"><span class="mono">C</span><h4>Respect for players</h4><p>No pay-to-win. No artificial timers. Just a world worth living in.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section class="roadmap" id="roadmap">
+      <div class="section-tag mono"><span>05</span> Roadmap</div>
+      <h2 class="h2">From first light<br /><em>to a living planet.</em></h2>
+      <ol class="timeline">
+        <li class="tl reveal-up is-done"><span class="tl__phase mono">Phase 01 · Complete</span><h4>Genesis</h4><p>Core terrain engine, real-time sky and atmosphere, first-person body simulation.</p></li>
+        <li class="tl reveal-up is-now"><span class="tl__phase mono">Phase 02 · In progress</span><h4>Closed Alpha</h4><p>A single 64 km² region opens to invited players. Weather, ecology and permadeath go live.</p></li>
+        <li class="tl reveal-up"><span class="tl__phase mono">Phase 03 · Next</span><h4>Early Access</h4><p>Multiple biomes, player economies, settlements and the legacy system.</p></li>
+        <li class="tl reveal-up"><span class="tl__phase mono">Phase 04 · Horizon</span><h4>One World</h4><p>Seamless regions stitched into a persistent, shared planet.</p></li>
+      </ol>
+    </section>
+
+    <!-- JOIN -->
+    <section class="join" id="join">
+      <div class="join__glow"></div>
+      <div class="section-tag mono"><span>06</span> Closed Alpha</div>
+      <h2 class="join__title">Your life<br />starts <em>here.</em></h2>
+      <p class="join__sub">Alpha invites are going out in waves. Leave your email and we'll let you know when it's your turn to be born.</p>
+      <form class="join__form" id="joinForm" novalidate>
+        <label class="sr-only" for="email">Email address</label>
+        <input id="email" name="email" type="email" placeholder="you@domain.com" autocomplete="email" required />
+        <button type="submit" class="btn btn--accent" data-hover="Send">Request invite →</button>
+      </form>
+      <p class="join__msg mono" id="joinMsg" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__big" aria-hidden="true">YOLO</div>
+    <div class="footer__row">
+      <span>© <span id="year">2026</span> Buzz Innovations Ltd. All rights reserved.</span>
+      <nav class="footer__links" aria-label="Footer">
+        <a href="#" data-hover>Press kit</a>
+        <a href="#" data-hover>Careers</a>
+        <a href="#" data-hover>Contact</a>
+        <a href="#" data-hover>Privacy</a>
+      </nav>
+      <a href="#top" class="mono" data-hover="Up">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
