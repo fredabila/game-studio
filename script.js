@@ -370,7 +370,16 @@
      --------------------------------------------------------- */
   const range = $("#timeRange"), out = $("#timeOut"), syncBtn = $("#syncTime");
   let heroKey = "osu", synced = false, syncTimer = null;
-  const setTime = (m) => { range.value = Math.round(m); out.textContent = fmt(m); World.setMinutes(+m); };
+  const tbTime = $("#tbTime"), tbCity = $("#tbCity"), timebar = $("#timebar"), timeToggle = $("#timeToggle"), timePanel = $("#timePanel");
+  const setTime = (m) => { range.value = Math.round(m); out.textContent = fmt(m); tbTime.textContent = fmt(m); World.setMinutes(+m); };
+  const setPanel = (open) => {
+    timePanel.hidden = !open;
+    timebar.classList.toggle("is-open", open);
+    timeToggle.setAttribute("aria-expanded", open);
+  };
+  timeToggle.addEventListener("click", () => setPanel(timePanel.hidden));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !timePanel.hidden) { setPanel(false); timeToggle.focus(); } });
+  document.addEventListener("pointerdown", (e) => { if (!timePanel.hidden && !timebar.contains(e.target)) setPanel(false); });
   const syncTick = () => setTime(zoned(HERO_CITIES[heroKey].tz).mins);
   range.addEventListener("input", () => {
     synced = false; syncBtn.classList.remove("is-on"); clearInterval(syncTimer);
@@ -404,6 +413,7 @@
     const key = b.dataset.city;
     $$(".citypick .chip").forEach((x) => x.classList.toggle("is-on", x === b));
     heroKey = key;
+    tbCity.textContent = HERO_CITIES[key].short;
     tickClocks();
     updateHud(key);
     if (synced) syncTick();

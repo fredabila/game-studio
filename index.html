@@ -92,19 +92,26 @@
         </div>
       </div>
 
-      <div class="timebar mono">
-        <div class="timebar__kicker"><span>Live scene from YOLO</span><a href="#yolo" class="u">About the game</a></div>
-        <div class="citypick" role="group" aria-label="Choose a neighbourhood">
-          <button class="chip is-on" data-city="osu" data-hover="Osu">Osu · Accra</button>
-          <button class="chip" data-city="yaba" data-hover="Yaba">Yaba · Lagos</button>
-          <button class="chip" data-city="nairobi" data-hover="CBD">Nairobi CBD</button>
+      <div class="timebar mono" id="timebar">
+        <button class="timebar__toggle" id="timeToggle" aria-expanded="false" aria-controls="timePanel" data-hover="Open">
+          <span class="live-dot"></span><span class="timebar__title">Live scene from YOLO</span>
+          <span class="timebar__now"><span id="tbCity">Osu</span> · <span id="tbTime">17:45</span></span>
+          <i aria-hidden="true">+</i>
+        </button>
+        <div class="timebar__panel" id="timePanel" hidden>
+          <div class="timebar__kicker"><span>Pick a city and a time</span><a href="#yolo" class="u">About the game</a></div>
+          <div class="citypick" role="group" aria-label="Choose a neighbourhood">
+            <button class="chip is-on" data-city="osu" data-hover="Osu">Osu · Accra</button>
+            <button class="chip" data-city="yaba" data-hover="Yaba">Yaba · Lagos</button>
+            <button class="chip" data-city="nairobi" data-hover="CBD">Nairobi CBD</button>
+          </div>
+          <div class="timebar__label">
+            <span>Time of day</span>
+            <output id="timeOut">17:45</output>
+          </div>
+          <input type="range" id="timeRange" min="0" max="1440" value="1065" step="1" aria-label="Scrub the time of day" data-hover="Drag" />
+          <button id="syncTime" class="chip" data-hover="Sync">Use the real clock</button>
         </div>
-        <div class="timebar__label">
-          <span>Time of day</span>
-          <output id="timeOut">17:45</output>
-        </div>
-        <input type="range" id="timeRange" min="0" max="1440" value="1065" step="1" aria-label="Scrub the time of day" data-hover="Drag" />
-        <button id="syncTime" class="chip" data-hover="Sync">Use the real clock</button>
       </div>
 
       <a href="#studio" class="scroll-cue mono" aria-label="Scroll down"><span>Scroll</span><i></i></a>
