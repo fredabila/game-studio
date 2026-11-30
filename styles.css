@@ -320,3 +320,4 @@ section { position: relative; }
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
   html { scroll-behavior: auto; }
 }
+.brand__logo { border-radius: 7px; display: block; }

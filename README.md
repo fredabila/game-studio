@@ -17,7 +17,9 @@ python3 -m http.server 8080
 | `index.html` | Page structure and copy |
 | `styles.css` | Design system, layout, animation, responsive rules |
 | `script.js` | Real-time WebGL world, interactions, scroll effects, system visualisations |
-| `assets/favicon.svg` | Brand mark |
+| `assets/logo.png` | Buzz Innovations logo (nav) |
+| `assets/favicon-64.png`, `assets/apple-touch-icon.png` | Browser and home-screen icons |
+| `assets/og-image.jpg` | 1200×630 link-preview image (Open Graph / Twitter) |
 
 ### Highlights
 - **Live, procedurally generated world in the hero**: a raymarched, erosion-style terrain with snow, water, clouds, stars, soft shadows and atmospheric fog, written as a single WebGL fragment shader (no libraries).
@@ -27,6 +29,7 @@ python3 -m http.server 8080
 - Respects `prefers-reduced-motion`; mobile layout with a menu overlay.
 
 ## To do before launch
+- Once the site has a domain, change `og:image` and `twitter:image` in `index.html` to absolute URLs (most link-preview crawlers ignore relative ones) and add an `og:url`.
 - Connect the alpha sign-up form (`#joinForm` in `script.js`) to a mailing list or backend. Right now it only validates and shows a confirmation.
 - Replace placeholder footer links (Press kit, Careers, Contact, Privacy).
 - Review the stats and roadmap copy so they match the studio's actual plans.
