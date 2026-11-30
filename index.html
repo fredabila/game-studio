@@ -4,20 +4,20 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>YOLO — Buzz Innovations Ltd</title>
-  <meta name="description" content="Buzz Innovations Ltd presents YOLO — a digital adaptation of the real world, built on realism. One life. One world. No resets." />
-  <meta name="theme-color" content="#0b0b0c" />
-  <!-- Link previews (Open Graph / Twitter). Once the site has a domain, make og:image and og:url absolute, e.g. https://yourdomain.com/assets/og-image.jpg -->
+  <meta name="description" content="Buzz Innovations Ltd makes YOLO, a free life simulation set in real cities built from OpenStreetMap and running on the real clock. Play in your browser: Accra, Lagos, Nairobi and more." />
+  <meta name="theme-color" content="#0b0a10" />
+  <!-- Link previews (Open Graph / Twitter). Once this page has a domain, make og:image absolute and add og:url. -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Buzz Innovations Ltd" />
-  <meta property="og:title" content="YOLO — A digital adaptation of the world" />
-  <meta property="og:description" content="One life. No respawns. Everything is real. Join the closed alpha from Buzz Innovations Ltd." />
+  <meta property="og:title" content="YOLO — You only live once. So live it twice." />
+  <meta property="og:description" content="A free life simulation in real cities, on the real clock. Accra, Lagos, Nairobi and more, in your browser. From Buzz Innovations Ltd." />
   <meta property="og:image" content="assets/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="YOLO by Buzz Innovations: a mountain range at dusk with the headline A digital adaptation of the world." />
+  <meta property="og:image:alt" content="YOLO by Buzz Innovations: a 3D model of Osu, Accra at dusk built from OpenStreetMap, with the line You only live once. So live it twice." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="YOLO — A digital adaptation of the world" />
-  <meta name="twitter:description" content="One life. No respawns. Everything is real. Join the closed alpha from Buzz Innovations Ltd." />
+  <meta name="twitter:title" content="YOLO — You only live once. So live it twice." />
+  <meta name="twitter:description" content="A free life simulation in real cities, on the real clock. Play in your browser." />
   <meta name="twitter:image" content="assets/og-image.jpg" />
   <link rel="icon" href="assets/favicon-64.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -31,15 +31,14 @@
   <!-- Preloader -->
   <div class="loader" aria-hidden="true">
     <div class="loader__top mono">
-      <span>BUZZ INNOVATIONS LTD</span>
-      <span>WORLD BUILD 0.9.4</span>
+      <span>Buzz Innovations Ltd</span>
+      <span>Map data © OpenStreetMap</span>
     </div>
     <div class="loader__count"><span id="loadCount">000</span><i>%</i></div>
     <div class="loader__bar"><span id="loadBar"></span></div>
-    <div class="loader__status mono" id="loadStatus">Generating terrain…</div>
+    <div class="loader__status mono" id="loadStatus">Loading the map…</div>
   </div>
 
-  <!-- Custom cursor -->
   <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"></span><span class="cursor__label mono"></span></div>
   <div class="grain" aria-hidden="true"></div>
 
@@ -50,34 +49,35 @@
       <span>Buzz<em>Innovations</em></span>
     </a>
     <nav class="nav__links" aria-label="Primary">
-      <a href="#world" data-hover>The World</a>
-      <a href="#systems" data-hover>Systems</a>
+      <a href="#world" data-hover>The game</a>
+      <a href="#life" data-hover>Your life</a>
+      <a href="#cities" data-hover>Cities</a>
+      <a href="#developers" data-hover>Developers</a>
       <a href="#studio" data-hover>Studio</a>
-      <a href="#roadmap" data-hover>Roadmap</a>
     </nav>
-    <a href="#join" class="btn btn--small" data-hover="Join">Join the Alpha</a>
+    <a href="https://yologame.site/" class="btn btn--small btn--accent" data-hover="Play">Play free</a>
     <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
   </header>
   <div class="mobile-menu" aria-hidden="true">
-    <a href="#world">The World</a><a href="#systems">Systems</a><a href="#studio">Studio</a><a href="#roadmap">Roadmap</a><a href="#join">Join the Alpha</a>
+    <a href="#world">The game</a><a href="#life">Your life</a><a href="#cities">Cities</a><a href="#developers">Developers</a><a href="#studio">Studio</a><a href="https://yologame.site/">Play free →</a>
   </div>
 
   <main id="top">
 
     <!-- HERO -->
     <section class="hero" id="hero">
-      <canvas id="world" class="hero__canvas" aria-label="Real-time procedurally generated landscape"></canvas>
+      <canvas id="world" class="hero__canvas" aria-label="3D model of a real neighbourhood built from OpenStreetMap, lit for the time of day"></canvas>
       <div class="hero__shade"></div>
 
       <div class="hud hud--tl mono">
-        <div><b>LAT</b> <span id="hudLat">51.4769° N</span></div>
-        <div><b>LON</b> <span id="hudLon">0.0005° W</span></div>
-        <div><b>ALT</b> <span id="hudAlt">0412 m</span></div>
+        <div><b>CITY</b> <span id="hudCity">Osu, Accra</span></div>
+        <div><b>LAT</b> <span id="hudLat">5.5560° N</span></div>
+        <div><b>LON</b> <span id="hudLon">0.1790° W</span></div>
       </div>
       <div class="hud hud--tr mono">
-        <div><b>SIM</b> <span class="live-dot"></span> RUNNING</div>
-        <div><b>FPS</b> <span id="hudFps">--</span></div>
-        <div><b>WIND</b> <span id="hudWind">12 km/h NW</span></div>
+        <div><b>LOCAL TIME</b> <span id="hudLocal">--:--</span></div>
+        <div><b>BUILDINGS</b> <span id="hudBuildings">--</span></div>
+        <div><b>STREETS</b> <span id="hudStreets">--</span></div>
       </div>
 
       <div class="hero__content">
@@ -85,20 +85,25 @@
         <h1 class="hero__title" aria-label="YOLO">
           <span class="split">Y</span><span class="split">O</span><span class="split">L</span><span class="split">O</span>
         </h1>
-        <p class="hero__sub reveal-up">A digital adaptation of <em>the world</em>.<br />One life. No respawns. Everything is real.</p>
+        <p class="hero__sub reveal-up">You only live once. <em>So live it twice.</em><br />A free life simulation in real cities, on the real clock.</p>
         <div class="hero__ctas reveal-up">
-          <a href="#join" class="btn btn--accent" data-hover="Go">Join the Closed Alpha</a>
-          <a href="#world" class="btn btn--ghost" data-hover="Explore">Explore the world ↓</a>
+          <a href="https://yologame.site/" class="btn btn--accent" data-hover="Play">Play free in your browser</a>
+          <a href="#world" class="btn btn--ghost" data-hover="Explore">See how it works ↓</a>
         </div>
       </div>
 
       <div class="timebar mono">
-        <div class="timebar__label">
-          <span>TIME OF DAY</span>
-          <output id="timeOut">18:15</output>
+        <div class="citypick" role="group" aria-label="Choose a neighbourhood">
+          <button class="chip is-on" data-city="osu" data-hover="Osu">Osu · Accra</button>
+          <button class="chip" data-city="yaba" data-hover="Yaba">Yaba · Lagos</button>
+          <button class="chip" data-city="nairobi" data-hover="CBD">Nairobi CBD</button>
         </div>
-        <input type="range" id="timeRange" min="0" max="1440" value="1095" step="1" aria-label="Scrub time of day in the simulation" data-hover="Drag" />
-        <button id="syncTime" class="chip" data-hover="Sync">Sync to my clock</button>
+        <div class="timebar__label">
+          <span>Time of day</span>
+          <output id="timeOut">17:45</output>
+        </div>
+        <input type="range" id="timeRange" min="0" max="1440" value="1065" step="1" aria-label="Scrub the time of day" data-hover="Drag" />
+        <button id="syncTime" class="chip" data-hover="Sync">Use the real clock</button>
       </div>
 
       <a href="#world" class="scroll-cue mono" aria-label="Scroll down"><span>Scroll</span><i></i></a>
@@ -107,186 +112,220 @@
     <!-- MARQUEE -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee__track">
-        <span>Real weather</span><b>✦</b><span>Real physics</span><b>✦</b><span>Real economies</span><b>✦</b><span>Real consequences</span><b>✦</b><span>One life</span><b>✦</b>
-        <span>Real weather</span><b>✦</b><span>Real physics</span><b>✦</b><span>Real economies</span><b>✦</b><span>Real consequences</span><b>✦</b><span>One life</span><b>✦</b>
+        <span>Get a job</span><b>✦</b><span>Rent a room</span><b>✦</b><span>Run a business</span><b>✦</b><span>Take a trotro</span><b>✦</b><span>Vote for your council</span><b>✦</b><span>Live it twice</span><b>✦</b>
+        <span>Get a job</span><b>✦</b><span>Rent a room</span><b>✦</b><span>Run a business</span><b>✦</b><span>Take a trotro</span><b>✦</b><span>Vote for your council</span><b>✦</b><span>Live it twice</span><b>✦</b>
       </div>
     </div>
 
     <!-- MANIFESTO -->
     <section class="manifesto" id="world">
-      <div class="section-tag mono"><span>01</span> The World</div>
+      <div class="section-tag mono">The game</div>
       <p class="manifesto__text" id="manifesto">
-        We didn't build a game world. We adapted ours. Every river follows real terrain. Every storm is born from pressure, heat and wind. Every choice you make echoes — because in YOLO, you only live once.
+        YOLO is a second life in a real place. The neighbourhood you play in is the one that exists. The sun sets when it sets there, markets open in the morning, and Sunday is Sunday. You start with a room and a little money. What you make of it is up to you.
       </p>
       <div class="manifesto__meta">
         <div class="meta-card reveal-up">
-          <span class="mono">Principle</span>
-          <h3>Simulated, not scripted</h3>
-          <p>No invisible walls, no loading screens, no canned events. The world runs whether you're watching or not.</p>
+          <span class="mono">Real places</span>
+          <h3>Built from the map</h3>
+          <p>Streets, buildings, shops, churches and mosques come from OpenStreetMap. Walk up to the front door of a building that really stands there.</p>
         </div>
         <div class="meta-card reveal-up">
-          <span class="mono">Principle</span>
-          <h3>Permanence by design</h3>
-          <p>Burn a bridge and it stays burned. Plant a forest and your grandchildren will walk through it.</p>
+          <span class="mono">Real clock</span>
+          <h3>The city keeps its hours</h3>
+          <p>The clock is your city's clock. Shops keep real opening hours, night falls when it falls there, and rent is due every seven real days.</p>
         </div>
         <div class="meta-card reveal-up">
-          <span class="mono">Principle</span>
-          <h3>Realism you can feel</h3>
-          <p>Weight, fatigue, hunger, cold. The body you inhabit obeys the same rules as yours.</p>
+          <span class="mono">Real people</span>
+          <h3>Never alone in the city</h3>
+          <p>Players in the same city see each other. Chat, visit each other's homes, share rides, and send money or gifts.</p>
         </div>
       </div>
     </section>
 
     <!-- STATS -->
     <section class="stats">
-      <div class="stat reveal-up"><span class="stat__num" data-count="1">0</span><span class="stat__unit">:1</span><p>Target scale — continents mapped from real elevation data</p></div>
-      <div class="stat reveal-up"><span class="stat__num" data-count="24">0</span><span class="stat__unit">h</span><p>Day cycle locked to real-world time zones</p></div>
-      <div class="stat reveal-up"><span class="stat__num" data-count="12">0</span><span class="stat__unit">k+</span><p>Species planned, from soil microbes to apex predators</p></div>
-      <div class="stat reveal-up"><span class="stat__num" data-count="1">0</span><span class="stat__unit">life</span><p>No respawns. When it's over, your legacy carries on.</p></div>
+      <div class="stat reveal-up"><span class="stat__num" data-count="16">0</span><span class="stat__unit">places</span><p>Neighbourhoods and cities to live in, from Dansoman to Tokyo</p></div>
+      <div class="stat reveal-up"><span class="stat__unit stat__unit--lead">$</span><span class="stat__num" data-count="0">0</span><p>Free to play in a browser, on phones, tablets and computers</p></div>
+      <div class="stat reveal-up"><span class="stat__num" data-count="7">0</span><span class="stat__unit">days</span><p>Real days between rent payments. Bills and papers keep real time too.</p></div>
+      <div class="stat reveal-up"><span class="stat__num" data-count="0">0</span><span class="stat__unit">downloads</span><p>Nothing to install. Make an account and your life follows you to any device.</p></div>
     </section>
 
-    <!-- SYSTEMS (horizontal scroll) -->
-    <section class="systems" id="systems">
+    <!-- LIFE (horizontal scroll) -->
+    <section class="systems" id="life">
       <div class="systems__sticky">
         <div class="systems__head">
-          <div class="section-tag mono"><span>02</span> World Systems</div>
-          <h2 class="h2">Six engines.<br /><em>One living planet.</em></h2>
+          <div class="section-tag mono">Your life</div>
+          <h2 class="h2">Everyday life,<br /><em>all of it.</em></h2>
           <div class="systems__progress"><span id="sysProgress"></span></div>
         </div>
         <div class="systems__track" id="sysTrack">
-          <article class="sys-card" data-hover="View">
-            <canvas class="sys-viz" data-viz="wind"></canvas>
+          <article class="sys-card" data-hover="Work">
+            <canvas class="sys-viz" data-viz="shift"></canvas>
             <div class="sys-card__body">
-              <span class="mono sys-card__idx">SYS / 01</span>
-              <h3>Atmosphere</h3>
-              <p>Volumetric weather driven by pressure fronts, humidity and temperature. Storms form, travel and die on their own schedule.</p>
-              <ul class="mono"><li>Global wind field</li><li>Precipitation & erosion</li><li>Seasonal climate</li></ul>
+              <span class="mono sys-card__idx">Work and earn</span>
+              <h3>Clock in</h3>
+              <p>Take a job, work your shifts, learn skills and get promoted. A low mood or an empty stomach cuts what you earn.</p>
+              <ul class="mono"><li>Shifts</li><li>Skills</li><li>Promotions</li></ul>
             </div>
           </article>
-          <article class="sys-card" data-hover="View">
-            <canvas class="sys-viz" data-viz="terrain"></canvas>
-            <div class="sys-card__body">
-              <span class="mono sys-card__idx">SYS / 02</span>
-              <h3>Terrain</h3>
-              <p>Landscapes reconstructed from real elevation data, then refined by simulated hydraulic erosion down to the pebble.</p>
-              <ul class="mono"><li>Real-world heightfields</li><li>Dynamic rivers</li><li>Deformable ground</li></ul>
-            </div>
-          </article>
-          <article class="sys-card" data-hover="View">
-            <canvas class="sys-viz" data-viz="flock"></canvas>
-            <div class="sys-card__body">
-              <span class="mono sys-card__idx">SYS / 03</span>
-              <h3>Ecology</h3>
-              <p>Food webs that balance — and collapse. Overhunt the valley and the wolves move on. Then the deer. Then the forest changes.</p>
-              <ul class="mono"><li>Predator / prey dynamics</li><li>Migration</li><li>Plant succession</li></ul>
-            </div>
-          </article>
-          <article class="sys-card" data-hover="View">
+          <article class="sys-card" data-hover="Trade">
             <canvas class="sys-viz" data-viz="market"></canvas>
             <div class="sys-card__body">
-              <span class="mono sys-card__idx">SYS / 04</span>
-              <h3>Economy</h3>
-              <p>Every price is a negotiation between scarcity and desire. Supply chains span the map, and a single drought can move markets.</p>
-              <ul class="mono"><li>Player-driven trade</li><li>Real supply chains</li><li>Scarcity pricing</li></ul>
+              <span class="mono sys-card__idx">Run a business</span>
+              <h3>Open shop</h3>
+              <p>Register a company at the registrar's counter, hire staff, and open your own shop or restaurant.</p>
+              <ul class="mono"><li>Companies</li><li>Staff</li><li>Shops & restaurants</li></ul>
             </div>
           </article>
-          <article class="sys-card" data-hover="View">
-            <canvas class="sys-viz" data-viz="physics"></canvas>
+          <article class="sys-card" data-hover="Ride">
+            <canvas class="sys-viz" data-viz="traffic"></canvas>
             <div class="sys-card__body">
-              <span class="mono sys-card__idx">SYS / 05</span>
-              <h3>Physics</h3>
-              <p>Mass, momentum and material strength on everything. Structures carry real loads. Bodies tire, bruise and heal.</p>
-              <ul class="mono"><li>Structural integrity</li><li>Biomechanics</li><li>Fluid & fire</li></ul>
+              <span class="mono sys-card__idx">Get around</span>
+              <h3>Real streets</h3>
+              <p>Walk, take a trotro or a taxi, or buy a car and drive the real streets of the city.</p>
+              <ul class="mono"><li>Trotro</li><li>Taxi</li><li>Your own car</li></ul>
             </div>
           </article>
-          <article class="sys-card" data-hover="View">
+          <article class="sys-card" data-hover="Gather">
+            <canvas class="sys-viz" data-viz="gather"></canvas>
+            <div class="sys-card__body">
+              <span class="mono sys-card__idx">Faith and community</span>
+              <h3>Show up</h3>
+              <p>Go to church or the mosque, attend weddings and funerals, and join festivals with your neighbours.</p>
+              <ul class="mono"><li>Church & mosque</li><li>Weddings & funerals</li><li>Festivals</li></ul>
+            </div>
+          </article>
+          <article class="sys-card" data-hover="Vote">
+            <canvas class="sys-viz" data-viz="ballot"></canvas>
+            <div class="sys-card__body">
+              <span class="mono sys-card__idx">Have a say</span>
+              <h3>Run for council</h3>
+              <p>Vote in council elections, stand for a seat yourself, and follow real-world news.</p>
+              <ul class="mono"><li>Elections</li><li>Councils & courts</li><li>News</li></ul>
+            </div>
+          </article>
+          <article class="sys-card" data-hover="Chat">
             <canvas class="sys-viz" data-viz="society"></canvas>
             <div class="sys-card__body">
-              <span class="mono sys-card__idx">SYS / 06</span>
-              <h3>Society</h3>
-              <p>Thousands of residents with memories, routines and grudges. Reputation travels by word of mouth — at walking speed.</p>
-              <ul class="mono"><li>Persistent NPC memory</li><li>Emergent politics</li><li>Generational legacy</li></ul>
+              <span class="mono sys-card__idx">Your phone</span>
+              <h3>Always in your pocket</h3>
+              <p>A full in-game phone with messages, maps, mobile money, apps and an app store. Meet players, chat and send gifts.</p>
+              <ul class="mono"><li>Mobile money</li><li>Messages</li><li>App store</li></ul>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ONE LIFE -->
+    <!-- LIVE IT TWICE -->
     <section class="onelife">
       <div class="onelife__inner">
-        <div class="section-tag mono"><span>03</span> The Rule</div>
+        <div class="section-tag mono">The idea</div>
         <h2 class="onelife__title">
-          <span class="line"><span>You only</span></span>
-          <span class="line"><span><em>live once.</em></span></span>
+          <span class="line"><span>You only live once.</span></span>
+          <span class="line"><span><em>So live it twice.</em></span></span>
         </h2>
         <div class="onelife__grid">
-          <p class="reveal-up">Death in YOLO is permanent. Your character's story ends — but the world remembers. The house you built, the people you helped, the debts you left behind. A new life begins as someone else, in a world shaped by everyone who came before.</p>
-          <div class="heartbeat reveal-up" aria-hidden="true">
-            <svg viewBox="0 0 600 120" preserveAspectRatio="none"><path id="ecg" d="M0 60 H170 L190 60 L205 20 L222 100 L238 40 L250 60 H600" /></svg>
-            <div class="heartbeat__meta mono"><span>VITALS</span><span id="bpm">72 BPM</span></div>
+          <p class="reveal-up">Take the job you never took. Open the restaurant. Move to Lagos, or Nairobi, or Tokyo. Your needs only fall while you play, so you won't come back starving, but the city keeps its own time while you're away. And if this life isn't working out, start over with a new one.</p>
+          <div class="needs reveal-up" aria-label="The four needs shown in the game">
+            <div class="needs__row"><span class="mono">Food</span><i><b style="--v:.72"></b></i></div>
+            <div class="needs__row"><span class="mono">Energy</span><i><b style="--v:.48"></b></i></div>
+            <div class="needs__row"><span class="mono">Mood</span><i><b style="--v:.86"></b></i></div>
+            <div class="needs__row"><span class="mono">Clean</span><i><b style="--v:.6"></b></i></div>
+            <div class="needs__meta mono"><span>Your needs</span><span id="needsClock">Osu · --:--</span></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- CITIES -->
+    <section class="cities" id="cities">
+      <div class="cities__head">
+        <div class="section-tag mono">Where you can live</div>
+        <h2 class="h2">Sixteen places.<br /><em>Their own clocks.</em></h2>
+        <p class="cities__note">Each place runs on its local time. These are the times there right now.<br /><span class="legend"><span><i class="city__sky day"></i>Day</span><span><i class="city__sky dusk"></i>Dawn or dusk</span><span><i class="city__sky night"></i>Night</span></span></p>
+      </div>
+      <ul class="citylist" id="cityList"></ul>
+    </section>
+
+    <!-- DEVELOPERS -->
+    <section class="devs" id="developers">
+      <div class="devs__copy">
+        <div class="section-tag mono">Developers</div>
+        <h2 class="h2">Build on a<br /><em>living city.</em></h2>
+        <p class="lead reveal-up">Apps in YOLO are web pages that run on every player's in-game phone. Ride-hailing, delivery, bookings, loyalty points: build them with the SDK, test against sandbox data, then submit them to the in-game App Store.</p>
+        <a href="https://yologame.site/developers/" class="btn btn--ghost reveal-up" data-hover="Docs">Read the developer reference →</a>
+      </div>
+      <div class="code reveal-up" aria-label="Example code from the YOLO developer reference">
+        <div class="code__bar mono"><i></i><i></i><i></i><span>ride-app.js</span></div>
+<pre><code><span class="c">// Book a ride on the real streets of a real city</span>
+<span class="k">const</span> [place] = <span class="k">await</span> Yolo.places.<span class="f">search</span>(<span class="s">'hotel'</span>, { limit: <span class="n">1</span> });
+<span class="k">const</span> quote = <span class="k">await</span> Yolo.rides.<span class="f">quote</span>(place.point);
+<span class="k">const</span> trip = <span class="k">await</span> Yolo.rides.<span class="f">request</span>(quote.quote);
+
+Yolo.<span class="f">on</span>(<span class="s">'trip'</span>, (t) =&gt; <span class="f">render</span>(t));
+<span class="c">// accepted → arrived → in_progress → completed</span></code></pre>
       </div>
     </section>
 
     <!-- STUDIO -->
     <section class="studio" id="studio">
       <div class="studio__left">
-        <div class="section-tag mono"><span>04</span> The Studio</div>
-        <h2 class="h2">Buzz Innovations Ltd.<br /><em>Engineers of reality.</em></h2>
+        <div class="section-tag mono">The studio</div>
+        <h2 class="h2">Buzz Innovations Ltd.<br /><em>We make YOLO.</em></h2>
       </div>
       <div class="studio__right">
-        <p class="lead reveal-up">We're an independent studio of engineers, scientists and storytellers obsessed with one question: how close can a digital world get to the real one?</p>
+        <p class="lead reveal-up">We're building a second life you can live in the cities people really live in, starting with the streets of Accra, Lagos and Nairobi.</p>
         <div class="pillars">
-          <div class="pillar reveal-up"><span class="mono">A</span><h4>Science first</h4><p>We prototype with real data — climate models, geology, population studies — before we write a line of gameplay.</p></div>
-          <div class="pillar reveal-up"><span class="mono">B</span><h4>Built in the open</h4><p>Our community playtests every system. Feedback shapes the world, build by build.</p></div>
-          <div class="pillar reveal-up"><span class="mono">C</span><h4>Respect for players</h4><p>No pay-to-win. No artificial timers. Just a world worth living in.</p></div>
+          <div class="pillar reveal-up"><span class="mono">Free</span><h4>On any device</h4><p>YOLO runs in a modern browser on phones, tablets and computers. No download, no price tag.</p></div>
+          <div class="pillar reveal-up"><span class="mono">Open</span><h4>Built on open data</h4><p>Our cities come from OpenStreetMap, mapped by the people who know those streets best.</p></div>
+          <div class="pillar reveal-up"><span class="mono">Safe</span><h4>Moderated by people</h4><p>Block anyone in one tap. Reports reach a moderator with the conversation, and we act on abuse within 24 hours. No gore, no explicit content.</p></div>
         </div>
       </div>
     </section>
 
-    <!-- ROADMAP -->
-    <section class="roadmap" id="roadmap">
-      <div class="section-tag mono"><span>05</span> Roadmap</div>
-      <h2 class="h2">From first light<br /><em>to a living planet.</em></h2>
-      <ol class="timeline">
-        <li class="tl reveal-up is-done"><span class="tl__phase mono">Phase 01 · Complete</span><h4>Genesis</h4><p>Core terrain engine, real-time sky and atmosphere, first-person body simulation.</p></li>
-        <li class="tl reveal-up is-now"><span class="tl__phase mono">Phase 02 · In progress</span><h4>Closed Alpha</h4><p>A single 64 km² region opens to invited players. Weather, ecology and permadeath go live.</p></li>
-        <li class="tl reveal-up"><span class="tl__phase mono">Phase 03 · Next</span><h4>Early Access</h4><p>Multiple biomes, player economies, settlements and the legacy system.</p></li>
-        <li class="tl reveal-up"><span class="tl__phase mono">Phase 04 · Horizon</span><h4>One World</h4><p>Seamless regions stitched into a persistent, shared planet.</p></li>
-      </ol>
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+      <div class="section-tag mono">Questions</div>
+      <div class="faq__list">
+        <details class="reveal-up" open><summary>Is YOLO free?</summary><p>Yes. It is free to play in a browser, on any device.</p></details>
+        <details class="reveal-up"><summary>Do I need to download anything?</summary><p>No. It runs in a modern browser on phones, tablets and computers. Make an account to keep your life and play it on any device.</p></details>
+        <details class="reveal-up"><summary>Can I play with friends?</summary><p>Yes. Players in the same city see each other, chat, message, visit each other's homes, share rides, and can send money or gifts.</p></details>
+        <details class="reveal-up"><summary>Is it suitable for everyone?</summary><p>YOLO is a game about everyday adult life. There is no gore and no explicit content.</p></details>
+      </div>
     </section>
 
-    <!-- JOIN -->
-    <section class="join" id="join">
+    <!-- PLAY -->
+    <section class="join" id="play">
       <div class="join__glow"></div>
-      <div class="section-tag mono"><span>06</span> Closed Alpha</div>
-      <h2 class="join__title">Your life<br />starts <em>here.</em></h2>
-      <p class="join__sub">Alpha invites are going out in waves. Leave your email and we'll let you know when it's your turn to be born.</p>
-      <form class="join__form" id="joinForm" novalidate>
-        <label class="sr-only" for="email">Email address</label>
-        <input id="email" name="email" type="email" placeholder="you@domain.com" autocomplete="email" required />
-        <button type="submit" class="btn btn--accent" data-hover="Send">Request invite →</button>
-      </form>
-      <p class="join__msg mono" id="joinMsg" role="status" aria-live="polite"></p>
+      <div class="section-tag mono">Your second life</div>
+      <h2 class="join__title">Start your<br /><em>life.</em></h2>
+      <p class="join__sub">Pick a city, get a room and a little money, and see where it goes. It's free and it runs right in your browser.</p>
+      <div class="join__ctas">
+        <a href="https://yologame.site/" class="btn btn--accent btn--big" data-hover="Play">Play YOLO free →</a>
+        <a href="https://yologame.site/help/" class="btn btn--ghost btn--big" data-hover="Help">Help and FAQ</a>
+      </div>
+      <p class="join__msg mono">Questions or a problem? Write to <span class="select">support@yologame.site</span></p>
     </section>
   </main>
 
   <footer class="footer">
     <div class="footer__big" aria-hidden="true">YOLO</div>
     <div class="footer__row">
-      <span>© <span id="year">2026</span> Buzz Innovations Ltd. All rights reserved.</span>
+      <span>© <span id="year">2026</span> Buzz Innovations Ltd. Map data © <a href="https://www.openstreetmap.org/copyright" class="u">OpenStreetMap contributors</a> (ODbL).</span>
       <nav class="footer__links" aria-label="Footer">
-        <a href="#" data-hover>Press kit</a>
-        <a href="#" data-hover>Careers</a>
-        <a href="#" data-hover>Contact</a>
-        <a href="#" data-hover>Privacy</a>
+        <a href="https://yologame.site/" data-hover>Play</a>
+        <a href="https://yologame.site/about/" data-hover>About</a>
+        <a href="https://yologame.site/help/" data-hover>Help</a>
+        <a href="https://yologame.site/developers/" data-hover>Developers</a>
+        <a href="https://yologame.site/support/" data-hover>Support</a>
+        <a href="https://yologame.site/terms/" data-hover>Terms</a>
+        <a href="https://yologame.site/privacy/" data-hover>Privacy</a>
       </nav>
-      <a href="#top" class="mono" data-hover="Up">Back to top ↑</a>
     </div>
   </footer>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="script.js" defer></script>
 </body>
 </html>
