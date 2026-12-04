@@ -366,396 +366,66 @@
   })();
 
   /* ---------------------------------------------------------
-     2. City + time-of-day controls, HUD
+     2. Scene clock: city tabs and the 24-hour ruler
      --------------------------------------------------------- */
-  const range = $("#timeRange"), out = $("#timeOut"), syncBtn = $("#syncTime");
+  const range = $("#timeRange"), out = $("#timeOut"), syncBtn = $("#syncTime"), capInfo = $("#capInfo");
   let heroKey = "osu", synced = false, syncTimer = null;
-  const tbTime = $("#tbTime"), tbCity = $("#tbCity"), timebar = $("#timebar"), timeToggle = $("#timeToggle"), timePanel = $("#timePanel");
-  const setTime = (m) => { range.value = Math.round(m); out.textContent = fmt(m); tbTime.textContent = fmt(m); World.setMinutes(+m); };
-  const setPanel = (open) => {
-    timePanel.hidden = !open;
-    timebar.classList.toggle("is-open", open);
-    timeToggle.setAttribute("aria-expanded", open);
+  const setTime = (m) => { range.value = Math.round(m); out.textContent = fmt(m); World.setMinutes(+m); };
+  const caption = (data) => {
+    if (!data) { capInfo.textContent = "in the scene"; return; }
+    capInfo.textContent = `in the scene · ${data.b.length.toLocaleString("en-GB")} buildings and ${data.r.length.toLocaleString("en-GB")} streets from OpenStreetMap`;
   };
-  timeToggle.addEventListener("click", () => setPanel(timePanel.hidden));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !timePanel.hidden) { setPanel(false); timeToggle.focus(); } });
-  document.addEventListener("pointerdown", (e) => { if (!timePanel.hidden && !timebar.contains(e.target)) setPanel(false); });
   const syncTick = () => setTime(zoned(HERO_CITIES[heroKey].tz).mins);
-  range.addEventListener("input", () => {
-    synced = false; syncBtn.classList.remove("is-on"); clearInterval(syncTimer);
-    setTime(+range.value);
-  });
-  syncBtn.addEventListener("click", () => {
-    synced = !synced;
-    syncBtn.classList.toggle("is-on", synced);
+  const setSync = (on) => {
+    synced = on;
+    syncBtn.setAttribute("aria-pressed", on);
+    syncBtn.textContent = on ? `Showing local time in ${HERO_CITIES[heroKey].short}` : "Use local time";
     clearInterval(syncTimer);
-    if (synced) { syncTick(); syncTimer = setInterval(syncTick, 30000); }
-  });
+    if (on) { syncTick(); syncTimer = setInterval(syncTick, 30000); }
+  };
+  range.addEventListener("input", () => { if (synced) setSync(false); setTime(+range.value); });
+  syncBtn.addEventListener("click", () => setSync(!synced));
   setTime(+range.value);
 
-  const hud = { city: $("#hudCity"), lat: $("#hudLat"), lon: $("#hudLon"), local: $("#hudLocal"), b: $("#hudBuildings"), s: $("#hudStreets") };
-  const updateHud = (key, data) => {
-    const c = HERO_CITIES[key];
-    hud.city.textContent = c.label;
-    hud.lat.textContent = `${Math.abs(c.lat).toFixed(4)}° ${c.lat >= 0 ? "N" : "S"}`;
-    hud.lon.textContent = `${Math.abs(c.lon).toFixed(4)}° ${c.lon >= 0 ? "E" : "W"}`;
-    if (data) { hud.b.textContent = data.b.length.toLocaleString("en-GB"); hud.s.textContent = data.r.length.toLocaleString("en-GB"); }
-  };
-  const tickClocks = () => {
-    const c = HERO_CITIES[heroKey];
-    const z = zoned(c.tz).text;
-    hud.local.textContent = z;
-    const nc = $("#needsClock"); if (nc) nc.textContent = `${c.short} · ${z}`;
-  };
-  setInterval(tickClocks, 15000);
-
-  $$(".citypick .chip").forEach((b) => b.addEventListener("click", async () => {
+  $$(".clock__cities button").forEach((b) => b.addEventListener("click", async () => {
     const key = b.dataset.city;
-    $$(".citypick .chip").forEach((x) => x.classList.toggle("is-on", x === b));
+    if (key === heroKey) return;
+    $$(".clock__cities button").forEach((x) => x.classList.toggle("is-on", x === b));
     heroKey = key;
-    tbCity.textContent = HERO_CITIES[key].short;
-    tickClocks();
-    updateHud(key);
-    if (synced) syncTick();
-    try { updateHud(key, await World.setCity(key)); } catch { /* keep the previous city on screen */ }
+    if (synced) setSync(true);
+    try { caption(await World.setCity(key)); } catch { /* keep the previous city on screen */ }
   }));
 
-  /* ---------------------------------------------------------
-     3. Loader
-     --------------------------------------------------------- */
-  const statuses = ["Loading the map…", "Raising the buildings…", "Laying the streets…", "Setting the clock to Accra…", "Opening the markets…", "Welcome."];
-  const loadCount = $("#loadCount"), loadBar = $("#loadBar"), loadStatus = $("#loadStatus");
-  const loadStart = performance.now();
-  let cityReady = false, loaded = false;
-  updateHud("osu"); tickClocks();
-  const firstCity = World.setCity("osu").then((d) => updateHud("osu", d)).catch(() => {}).finally(() => { cityReady = true; });
-  const finishLoad = () => {
-    $(".loader").classList.add("is-done");
-    document.body.classList.remove("is-loading");
-    document.body.classList.add("is-ready");
-    setTimeout(() => $$(".hero .reveal-up").forEach((el, i) => setTimeout(() => el.classList.add("is-in"), i * 120)), 400);
-  };
-  const loadTick = () => {
-    if (loaded) return;
-    const p = clamp((performance.now() - loadStart) / 1800, 0, cityReady ? 1 : 0.92);
-    const lp = 1 - Math.pow(1 - p, 3);
-    loadCount.textContent = String(Math.round(lp * 100)).padStart(3, "0");
-    loadBar.style.transform = `scaleX(${lp})`;
-    loadStatus.textContent = statuses[Math.min(statuses.length - 1, Math.floor(lp * (statuses.length - 1)))];
-    if (p >= 1 || performance.now() - loadStart > 8000) { loaded = true; setTimeout(finishLoad, 250); }
-  };
-  const loadTimer = setInterval(() => { loadTick(); if (loaded) clearInterval(loadTimer); }, 30);
-  firstCity.then(() => World.start());
+  World.setCity("osu").then(caption).catch(() => {}).finally(() => World.start());
 
   /* ---------------------------------------------------------
-     4. Cursor
+     3. Header turns solid once the page scrolls
      --------------------------------------------------------- */
-  const cursor = $(".cursor");
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    document.body.classList.add("has-cursor");
-    const dot = $(".cursor__dot"), ring = $(".cursor__ring"), label = $(".cursor__label");
-    const c = { x: innerWidth / 2, y: innerHeight / 2, rx: innerWidth / 2, ry: innerHeight / 2 };
-    addEventListener("pointermove", (e) => { c.x = e.clientX; c.y = e.clientY; }, { passive: true });
-    const tick = () => {
-      c.rx = lerp(c.rx, c.x, 0.18); c.ry = lerp(c.ry, c.y, 0.18);
-      dot.style.transform = `translate(${c.x}px, ${c.y}px) translate(-50%,-50%)`;
-      ring.style.transform = `translate(${c.rx}px, ${c.ry}px) translate(-50%,-50%)`;
-      label.style.transform = `translate(${c.rx}px, ${c.ry}px) translate(-50%,-50%)`;
-      requestAnimationFrame(tick);
-    };
-    tick();
-    document.addEventListener("pointerover", (e) => {
-      const t = e.target.closest("[data-hover], a, button, input, summary");
-      cursor.classList.toggle("is-hover", !!t);
-      label.textContent = t && t.dataset.hover ? t.dataset.hover : "";
-    });
-  }
-
-  /* ---------------------------------------------------------
-     5. Nav
-     --------------------------------------------------------- */
-  const nav = $(".nav"), burger = $(".nav__burger"), menu = $(".mobile-menu");
-  let lastY = 0;
-  const onScrollNav = () => {
-    const y = scrollY;
-    nav.classList.toggle("is-scrolled", y > 40);
-    nav.classList.toggle("is-hidden", y > lastY && y > innerHeight * 0.8 && !menu.classList.contains("is-open"));
-    lastY = y;
-  };
-  burger.addEventListener("click", () => {
-    const open = !menu.classList.contains("is-open");
-    menu.classList.toggle("is-open", open);
-    burger.setAttribute("aria-expanded", open);
-    menu.setAttribute("aria-hidden", !open);
-    document.body.style.overflow = open ? "hidden" : "";
-  });
-  $$(".mobile-menu a").forEach((a) => a.addEventListener("click", () => { if (menu.classList.contains("is-open")) burger.click(); }));
-
-  /* ---------------------------------------------------------
-     6. Reveal on scroll + counters
-     --------------------------------------------------------- */
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      en.target.classList.add("is-in");
-      const num = en.target.querySelector("[data-count]");
-      if (num) countUp(num);
-      io.unobserve(en.target);
-    });
-  }, { threshold: 0.2, rootMargin: "0px 0px -8% 0px" });
-  $$(".reveal-up:not(.hero .reveal-up), .onelife__title").forEach((el) => io.observe(el));
-
-  function countUp(el) {
-    const end = +el.dataset.count, start = performance.now(), dur = 1400;
-    if (!end) { el.textContent = "0"; return; }
-    const step = (now) => {
-      const p = clamp((now - start) / dur, 0, 1);
-      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 4)));
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
-
-  /* ---------------------------------------------------------
-     7. Manifesto word-by-word reveal
-     --------------------------------------------------------- */
-  const manifesto = $("#manifesto");
-  const accentWords = new Set(["real", "YOLO"]);
-  manifesto.innerHTML = manifesto.textContent.trim().split(/\s+/)
-    .map((w) => `<span class="w${accentWords.has(w) ? " accent" : ""}">${w}</span>`).join(" ");
-  const words = $$(".w", manifesto);
-  const onScrollManifesto = () => {
-    const r = manifesto.getBoundingClientRect();
-    const p = clamp((innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.35), 0, 1);
-    const n = Math.floor(p * words.length * 1.05);
-    words.forEach((w, i) => w.classList.toggle("on", i < n));
-  };
-
-  /* ---------------------------------------------------------
-     8. Horizontal "Your life" scroller
-     --------------------------------------------------------- */
-  const sys = $("#life"), track = $("#sysTrack"), sysProg = $("#sysProgress");
-  const onScrollSystems = () => {
-    if (innerWidth <= 640) { track.style.transform = ""; return; }
-    const r = sys.getBoundingClientRect();
-    const p = clamp(-r.top / (r.height - innerHeight), 0, 1);
-    const max = track.scrollWidth - innerWidth;
-    track.style.transform = `translate3d(${-max * p}px,0,0)`;
-    sysProg.style.transform = `scaleX(${p})`;
-  };
-
-  /* ---------------------------------------------------------
-     9. Places list with live local times
-     --------------------------------------------------------- */
-  const list = $("#cityList");
-  list.innerHTML = PLACES.map(([n, c, tz]) =>
-    `<li class="city" data-tz="${tz}"><span class="city__name">${n}${c ? `<small>${c}</small>` : ""}</span><span class="city__sky"></span><span class="city__time">--:--</span></li>`).join("");
-  const tickPlaces = () => $$(".city", list).forEach((li) => {
-    const z = zoned(li.dataset.tz), h = z.h + z.m / 60, sky = li.querySelector(".city__sky");
-    li.querySelector(".city__time").textContent = z.text;
-    sky.className = "city__sky " + (h >= 7 && h < 17 ? "day" : (h >= 5.5 && h < 7) || (h >= 17 && h < 19) ? "dusk" : "night");
-    sky.title = h >= 6 && h < 18.5 ? "Daytime there" : "Night-time there";
-  });
-  tickPlaces(); setInterval(tickPlaces, 15000);
-
-  /* ---------------------------------------------------------
-     10. Scroll dispatcher
-     --------------------------------------------------------- */
-  let ticking = false;
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => { onScrollNav(); onScrollManifesto(); onScrollSystems(); ticking = false; });
-  };
+  const topBar = $(".top");
+  const onScroll = () => topBar.classList.toggle("is-solid", scrollY > 40);
   addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", onScroll);
   onScroll();
 
   /* ---------------------------------------------------------
-     11. "Your life" card animations (2D canvas)
+     4. Places timetable with live local times
      --------------------------------------------------------- */
-  const PINK = "212,175,55", PURP = "59,130,246", YEL = "243,229,171", CYAN = "34,211,238", GRN = "74,222,128", INK = "248,250,252";
-  const BG = "#020617";
-  const mono = "10px JetBrains Mono, monospace";
-
-  const vizzes = {
-    // Work: a 24-hour dial with today's shift and pay
-    shift(ctx, w, h) {
-      let earned = 0;
-      return (t, dt) => {
-        ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h);
-        const cx = w / 2, cy = h / 2 + 8, R = Math.min(w, h) * 0.3;
-        const day = (t * 0.06) % 1;
-        const A = (f) => f * Math.PI * 2 - Math.PI / 2;
-        ctx.lineWidth = 1;
-        for (let i = 0; i < 24; i++) {
-          const a = A(i / 24), r1 = R + 10, r2 = R + (i % 6 ? 15 : 22);
-          ctx.strokeStyle = `rgba(${INK},${i % 6 ? 0.25 : 0.6})`;
-          ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); ctx.stroke();
-        }
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = `rgba(${INK},0.1)`; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
-        const s0 = 9 / 24, s1 = 17 / 24;
-        ctx.strokeStyle = `rgba(${PURP},0.45)`; ctx.beginPath(); ctx.arc(cx, cy, R, A(s0), A(s1)); ctx.stroke();
-        const working = day > s0 && day < s1;
-        if (working) { earned += dt * 9.5; ctx.strokeStyle = `rgb(${PINK})`; ctx.beginPath(); ctx.arc(cx, cy, R, A(s0), A(day)); ctx.stroke(); }
-        if (day < 0.01) earned = 0;
-        ctx.fillStyle = `rgb(${YEL})`; ctx.beginPath(); ctx.arc(cx + Math.cos(A(day)) * R, cy + Math.sin(A(day)) * R, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.textAlign = "center"; ctx.fillStyle = `rgb(${INK})`; ctx.font = "600 28px Plus Jakarta Sans, sans-serif"; ctx.fillText(fmt(day * 1440), cx, cy + 4);
-        ctx.font = mono; ctx.fillStyle = working ? `rgb(${PINK})` : `rgba(${INK},0.5)`; ctx.fillText(working ? "ON SHIFT" : "OFF SHIFT", cx, cy + 24);
-        ctx.textAlign = "left"; ctx.fillStyle = `rgba(${INK},0.6)`; ctx.fillText("TODAY'S PAY", 16, 24);
-        ctx.fillStyle = `rgb(${GRN})`; ctx.font = "600 18px Plus Jakarta Sans, sans-serif"; ctx.fillText(`+ ${earned.toFixed(2)}`, 16, 46);
-      };
-    },
-    // Business: sales coming in
-    market(ctx, w, h) {
-      const n = 40; let v = 0.4, acc = 0, total = 0;
-      const data = Array.from({ length: n }, () => (v = clamp(v + (Math.random() - 0.45) * 0.08, 0.1, 0.9)));
-      return (t, dt) => {
-        acc += dt;
-        if (acc > 0.4) { acc = 0; data.shift(); v = clamp(v + (Math.random() - 0.46) * 0.1, 0.1, 0.9); data.push(v); total += v * 12; }
-        ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = `rgba(${INK},0.06)`; ctx.lineWidth = 1;
-        for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo(0, h / 5 * i); ctx.lineTo(w, h / 5 * i); ctx.stroke(); }
-        const bw = w / n, base = h - 14;
-        data.forEach((d, i) => {
-          const bh = d * (h - 76);
-          const g = ctx.createLinearGradient(0, base - bh, 0, base);
-          g.addColorStop(0, i === n - 1 ? `rgb(${PINK})` : `rgba(${PURP},0.85)`); g.addColorStop(1, `rgba(${PURP},0.1)`);
-          ctx.fillStyle = g; ctx.fillRect(i * bw + bw * 0.18, base - bh, bw * 0.64, bh);
-        });
-        ctx.font = mono; ctx.textAlign = "left"; ctx.fillStyle = `rgba(${INK},0.6)`; ctx.fillText("YOUR RESTAURANT · SALES TODAY", 16, 24);
-        ctx.fillStyle = `rgb(${YEL})`; ctx.font = "600 18px Plus Jakarta Sans, sans-serif"; ctx.fillText(total.toFixed(2), 16, 46);
-      };
-    },
-    // Getting around: vehicles on a street grid
-    traffic(ctx, w, h) {
-      const cols = 6, rows = 5, gx = w / cols, gy = h / rows;
-      const cars = Array.from({ length: 34 }, (_, i) => {
-        const horiz = Math.random() < 0.5;
-        return { horiz, lane: ((Math.random() * (horiz ? rows - 1 : cols - 1)) | 0) + 1, p: Math.random() * (horiz ? w : h), v: (30 + Math.random() * 60) * (Math.random() < 0.5 ? 1 : -1), kind: i % 4 };
-      });
-      return (t, dt) => {
-        ctx.fillStyle = "rgba(2,6,23,0.45)"; ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = `rgba(${INK},0.08)`; ctx.lineWidth = 6;
-        for (let i = 1; i < cols; i++) { ctx.beginPath(); ctx.moveTo(i * gx, 0); ctx.lineTo(i * gx, h); ctx.stroke(); }
-        for (let j = 1; j < rows; j++) { ctx.beginPath(); ctx.moveTo(0, j * gy); ctx.lineTo(w, j * gy); ctx.stroke(); }
-        for (const c of cars) {
-          c.p += c.v * dt;
-          const L = c.horiz ? w : h;
-          if (c.p > L + 10) c.p = -10; if (c.p < -10) c.p = L + 10;
-          const off = c.v > 0 ? 2.5 : -2.5;
-          const x = c.horiz ? c.p : c.lane * gx + off, y = c.horiz ? c.lane * gy + off : c.p;
-          ctx.fillStyle = `rgb(${c.kind === 0 ? YEL : c.kind === 1 ? PINK : c.kind === 2 ? CYAN : INK})`;
-          const len = c.kind === 0 ? 11 : 7;
-          if (c.horiz) ctx.fillRect(x - len / 2, y - 2, len, 4); else ctx.fillRect(x - 2, y - len / 2, 4, len);
-        }
-        ctx.fillStyle = BG; ctx.fillRect(0, 0, w, 36);
-        ctx.font = mono; ctx.textAlign = "left";
-        ctx.fillStyle = `rgb(${YEL})`; ctx.fillText("■ TROTRO", 16, 24);
-        ctx.fillStyle = `rgb(${PINK})`; ctx.fillText("■ TAXI", 100, 24);
-        ctx.fillStyle = `rgb(${CYAN})`; ctx.fillText("■ CAR", 164, 24);
-        ctx.fillStyle = `rgb(${INK})`; ctx.fillText("■ WALKING", 216, 24);
-      };
-    },
-    // Community: people gather for a service, then head home
-    gather(ctx, w, h) {
-      const venue = { x: w / 2, y: h / 2 + 10 };
-      const ppl = Array.from({ length: 90 }, () => ({ x: Math.random() * w, y: Math.random() * h, hx: Math.random() * w, hy: 40 + Math.random() * (h - 40), vx: 0, vy: 0 }));
-      return (t) => {
-        ctx.fillStyle = "rgba(2,6,23,0.4)"; ctx.fillRect(0, 0, w, h);
-        const phase = (t % 12) / 12, gathering = phase < 0.55;
-        const pulse = gathering ? smooth(0, 0.2, phase) : 1 - smooth(0.55, 0.75, phase);
-        ctx.strokeStyle = `rgba(${PURP},${0.15 + pulse * 0.5})`; ctx.lineWidth = 1;
-        for (let r = 0; r < 3; r++) { ctx.beginPath(); ctx.arc(venue.x, venue.y, 26 + r * 22 + (t * 12) % 22, 0, Math.PI * 2); ctx.stroke(); }
-        ctx.fillStyle = `rgb(${PURP})`; ctx.fillRect(venue.x - 12, venue.y - 12, 24, 24);
-        ctx.fillStyle = `rgb(${INK})`; ctx.fillRect(venue.x - 1, venue.y - 8, 2, 16); ctx.fillRect(venue.x - 5, venue.y - 4, 10, 2);
-        ppl.forEach((p, i) => {
-          const ang = i / ppl.length * Math.PI * 2, rr = 22 + (i % 5) * 7;
-          const tx = gathering ? venue.x + Math.cos(ang) * rr : p.hx, ty = gathering ? venue.y + Math.sin(ang) * rr : p.hy;
-          p.vx = lerp(p.vx, (tx - p.x) * 0.02, 0.1); p.vy = lerp(p.vy, (ty - p.y) * 0.02, 0.1);
-          p.x += p.vx + Math.sin(t * 2 + i) * 0.15; p.y += p.vy + Math.cos(t * 2 + i) * 0.15;
-          ctx.fillStyle = `rgba(${INK},0.85)`; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
-        });
-        ctx.fillStyle = BG; ctx.fillRect(0, 0, w, 36);
-        ctx.font = mono; ctx.textAlign = "left"; ctx.fillStyle = `rgba(${INK},0.6)`;
-        ctx.fillText(gathering ? "SUNDAY · SERVICE AT 09:00" : "SERVICE OVER · HEADING HOME", 16, 24);
-      };
-    },
-    // Have a say: an example council count
-    ballot(ctx, w, h) {
-      const cands = [{ n: "CANDIDATE A", c: PINK }, { n: "CANDIDATE B", c: CYAN }, { n: "YOU", c: YEL }];
-      let votes = [0, 0, 0], acc = 0;
-      return (t, dt) => {
-        acc += dt;
-        if (acc > 0.08) { acc = 0; const r = Math.random(); votes[r < 0.33 ? 0 : r < 0.6 ? 1 : 2]++; }
-        if (votes.reduce((a, b) => a + b) > 180) votes = [0, 0, 0];
-        ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h);
-        const total = Math.max(1, votes.reduce((a, b) => a + b)), lead = votes.indexOf(Math.max(...votes));
-        ctx.font = mono; ctx.textAlign = "left"; ctx.fillStyle = `rgba(${INK},0.6)`;
-        ctx.fillText("COUNCIL ELECTION · COUNTING", 16, 24);
-        const top = 60, gap = (h - top - 24) / 3;
-        cands.forEach((c, i) => {
-          const y = top + i * gap, bw = (w - 32) * (votes[i] / total);
-          ctx.fillStyle = `rgba(${INK},0.06)`; ctx.fillRect(16, y + 16, w - 32, 14);
-          ctx.fillStyle = `rgb(${c.c})`; ctx.fillRect(16, y + 16, bw, 14);
-          ctx.fillStyle = i === lead ? `rgb(${INK})` : `rgba(${INK},0.6)`;
-          ctx.fillText(c.n + (i === lead ? "  ▲ LEADING" : ""), 16, y + 8);
-          ctx.textAlign = "right"; ctx.fillText(`${Math.round(votes[i] / total * 100)}%`, w - 16, y + 8); ctx.textAlign = "left";
-        });
-      };
-    },
-    // Phone: messages and mobile money moving between players
-    society(ctx, w, h) {
-      const nodes = Array.from({ length: 40 }, () => ({ x: Math.random() * w, y: 40 + Math.random() * (h - 40), vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, r: 1.5 + Math.random() * 3 }));
-      const pulses = []; let acc = 0;
-      return (t, dt) => {
-        ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h);
-        acc += dt;
-        for (const n of nodes) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > w) n.vx *= -1; if (n.y < 40 || n.y > h) n.vy *= -1; }
-        const links = [];
-        for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-          const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < 95) { links.push([a, b]); ctx.strokeStyle = `rgba(${INK},${(1 - d / 95) * 0.28})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-        }
-        if (acc > 0.22 && links.length) { acc = 0; const l = links[(Math.random() * links.length) | 0]; pulses.push({ a: l[0], b: l[1], p: 0, money: Math.random() < 0.3 }); }
-        for (let i = pulses.length - 1; i >= 0; i--) {
-          const p = pulses[i]; p.p += dt * 1.3;
-          if (p.p >= 1) { pulses.splice(i, 1); continue; }
-          const x = lerp(p.a.x, p.b.x, p.p), y = lerp(p.a.y, p.b.y, p.p), col = p.money ? GRN : PINK;
-          ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = `rgba(${col},0.6)`; ctx.beginPath(); ctx.moveTo(p.a.x, p.a.y); ctx.lineTo(x, y); ctx.stroke();
-        }
-        nodes.forEach((n) => { ctx.fillStyle = `rgba(${INK},0.9)`; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill(); });
-        ctx.font = mono; ctx.textAlign = "left";
-        ctx.fillStyle = `rgb(${PINK})`; ctx.fillText("● MESSAGE", 16, 24);
-        ctx.fillStyle = `rgb(${GRN})`; ctx.fillText("● MOBILE MONEY", 110, 24);
-      };
-    },
+  const COUNTRY = {
+    "Africa/Accra": "Ghana", "Africa/Lagos": "Nigeria", "Africa/Nairobi": "Kenya", "Africa/Johannesburg": "South Africa",
+    "Africa/Dakar": "Senegal", "Africa/Cairo": "Egypt", "Europe/London": "United Kingdom", "Europe/Paris": "France",
+    "America/New_York": "United States", "Asia/Kolkata": "India", "America/Sao_Paulo": "Brazil", "Asia/Tokyo": "Japan",
   };
-
-  $$(".sys-viz").forEach((cv) => {
-    const ctx = cv.getContext("2d");
-    let frame = null, running = false, last = 0, t = 0;
-    const setup = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      const w = cv.clientWidth, h = cv.clientHeight;
-      cv.width = w * dpr; cv.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      frame = vizzes[cv.dataset.viz](ctx, w, h);
-    };
-    const loop = (now) => {
-      if (!running) return;
-      const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; t += dt;
-      frame(t, dt);
-      if (!reduceMotion) requestAnimationFrame(loop);
-    };
-    new IntersectionObserver(([en]) => {
-      running = en.isIntersecting;
-      if (running) { if (!frame) setup(); last = performance.now(); requestAnimationFrame(loop); }
-    }).observe(cv);
-    addEventListener("resize", () => { if (frame) setup(); });
+  const partOfDay = (h) => h < 5 ? ["Night", "is-night"] : h < 7 ? ["Dawn", "is-dusk"] : h < 12 ? ["Morning", "is-day"]
+    : h < 17 ? ["Afternoon", "is-day"] : h < 19 ? ["Evening", "is-dusk"] : ["Night", "is-night"];
+  const tbody = $("#placeTable tbody");
+  tbody.innerHTML = PLACES.map(([n, c, tz]) =>
+    `<tr data-tz="${tz}"><td class="t-time">--:--</td><td class="t-place">${n}${c ? `<small>${c}</small>` : ""}</td><td class="t-country hide-s">${COUNTRY[tz] || ""}</td><td class="t-now r"><i></i><span></span></td></tr>`).join("");
+  const tickPlaces = () => $$("tr", tbody).forEach((tr) => {
+    const z = zoned(tr.dataset.tz), [word, cls] = partOfDay(z.h + z.m / 60), now = tr.querySelector(".t-now");
+    tr.querySelector(".t-time").textContent = z.text;
+    now.className = `t-now r ${cls}`;
+    now.querySelector("span").textContent = word;
   });
+  tickPlaces(); setInterval(tickPlaces, 15000);
 
   $("#year").textContent = new Date().getFullYear();
 })();
