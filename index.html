@@ -28,140 +28,261 @@
 </head>
 <body>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-status" viewBox="0 0 46 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0.5" width="3" height="11.5" rx="1"/><rect x="24" y="1" width="19" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="26" y="3" width="12" height="6" rx="1.5"/><rect x="44" y="4.5" width="1.6" height="3" rx=".8"/></symbol>
+  </svg>
+
   <header class="top">
     <a href="#top" class="brand" aria-label="Buzz Innovations home">
-      <img src="assets/logo.png" alt="" width="28" height="28" />
+      <img src="assets/logo.png" alt="" width="30" height="30" />
       <span>Buzz Innovations</span>
     </a>
     <nav class="top__links" aria-label="Primary">
-      <a href="#studio">Studio</a>
       <a href="#yolo">YOLO</a>
-      <a href="#places">Places</a>
+      <a href="#day">A day in YOLO</a>
+      <a href="#places">Cities</a>
       <a href="#developers">Developers</a>
+      <a href="#studio">Studio</a>
     </nav>
-    <a href="https://yologame.site/" class="top__play">Play YOLO</a>
+    <a href="https://yologame.site/" class="btn btn--gold btn--sm">Play YOLO</a>
   </header>
 
   <main id="top">
 
-    <!-- 1. Hero: the live city, with its clock along the bottom -->
+    <!-- HERO: the live city, a phone buzzing, your needs and the clock -->
     <section class="hero">
       <canvas id="world" class="hero__canvas" aria-label="A scene from YOLO: a 3D model of a real neighbourhood built from OpenStreetMap, lit by the sun for the chosen time"></canvas>
       <div class="hero__shade" aria-hidden="true"></div>
 
-      <div class="hero__text">
-        <h1>We build games out of the real world.</h1>
-        <p>Buzz Innovations is a game studio. Our first game, YOLO, is a free life simulation set in real neighbourhoods of Accra, Lagos, Nairobi and beyond.</p>
-        <div class="hero__ctas">
-          <a href="https://yologame.site/" class="btn btn--gold">Play YOLO free</a>
-          <a href="#yolo" class="btn btn--line">About the game</a>
-        </div>
-      </div>
-
-      <div class="clock" id="clock">
-        <div class="clock__head">
-          <div class="clock__cities" role="group" aria-label="Choose a neighbourhood">
-            <button class="is-on" data-city="osu">Osu, Accra</button>
-            <button data-city="yaba">Yaba, Lagos</button>
-            <button data-city="nairobi">Nairobi CBD</button>
+      <div class="hero__main">
+        <div class="hero__text">
+          <p class="hero__studio">A Buzz Innovations game</p>
+          <h1>Your second life is already running.</h1>
+          <p class="hero__sub">YOLO is a free life simulation set in real neighbourhoods of Accra, Lagos and Nairobi, on the real clock. Get a job, open a shop, catch a trotro, run for council.</p>
+          <div class="hero__ctas">
+            <a href="https://yologame.site/" class="btn btn--gold btn--big">Play free in your browser</a>
+            <a href="#day" class="btn btn--glass btn--big">See a day in YOLO</a>
           </div>
-          <p class="clock__cap"><output id="timeOut">17:45</output> <span id="capInfo">in the scene</span></p>
-          <button id="syncTime" class="clock__now" aria-pressed="false">Use local time</button>
         </div>
-        <input type="range" id="timeRange" min="0" max="1439" value="1065" step="1" aria-label="Time of day in the scene" />
-        <div class="clock__ticks" aria-hidden="true"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
-      </div>
-    </section>
 
-    <!-- 2. Studio -->
-    <section class="studio band band--paper" id="studio">
-      <div class="wrap studio__grid">
-        <h2 class="studio__lead">A small studio making ordinary places playable.</h2>
-        <div class="studio__body">
-          <p>Most games invent their cities. We'd rather use yours. We build our worlds from open map data, light them with the real sun and run them on the local clock, so the street in the game is the street outside.</p>
-          <p>That's harder than drawing a fantasy town. Trotro stops, church times and market mornings have to be right. But players recognise where they are, and everyday life carries the weight it has in reality.</p>
-          <dl class="ledger">
-            <div><dt>Company</dt><dd>Buzz Innovations Ltd</dd></div>
-            <div><dt>What we make</dt><dd>Browser games set in real places</dd></div>
-            <div><dt>Out now</dt><dd><a href="#yolo">YOLO</a>, a life simulation</dd></div>
-            <div><dt>Contact</dt><dd><a href="mailto:fabila@buzzinnovations.co.uk">fabila@buzzinnovations.co.uk</a></dd></div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. YOLO -->
-    <section class="yolo band" id="yolo">
-      <div class="wrap">
-        <div class="yolo__head">
-          <div class="yolo__title">
-            <p class="yolo__status">Out now, free in your browser</p>
-            <h2 class="yolo__name">YOLO</h2>
-          </div>
-          <p class="yolo__tag">You only live once. So live it twice.</p>
-          <div class="yolo__intro">
-            <p>YOLO is a second life in a real place. The neighbourhood you play in is the one that exists. The sun sets when it sets there, markets open in the morning, and Sunday is Sunday. You start with a room and a little money. What you make of it is up to you.</p>
-            <div class="hero__ctas">
-              <a href="https://yologame.site/" class="btn btn--gold">Play YOLO free</a>
-              <a href="https://yologame.site/about/" class="btn btn--line">Read more</a>
+        <div class="hero__phone" aria-label="Notifications from the in-game phone">
+          <div class="phone">
+            <div class="phone__island"></div>
+            <div class="phone__bar"><span class="js-phtime">17:45</span><svg class="phone__icons"><use href="#i-status"/></svg></div>
+            <div class="lock">
+              <p class="lock__date" id="lockDate">Saturday 5 December</p>
+              <p class="lock__time js-phtime">17:45</p>
+              <p class="lock__place" id="lockPlace">Osu, Accra</p>
+              <ul class="notifs" id="notifs" aria-live="off"></ul>
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="stills">
-          <figure class="still still--wide"><img src="assets/still-osu-morning.jpg" alt="Osu, Accra in YOLO at 07:45, low morning sun across the rooftops" loading="lazy" /><figcaption><b>Osu, Accra</b> 07:45</figcaption></figure>
-          <figure class="still"><img src="assets/still-yaba-afternoon.jpg" alt="Yaba, Lagos in YOLO in the afternoon" loading="lazy" /><figcaption><b>Yaba, Lagos</b> 16:10</figcaption></figure>
-          <figure class="still"><img src="assets/still-nairobi-dusk.jpg" alt="Nairobi CBD in YOLO at dusk" loading="lazy" /><figcaption><b>Nairobi CBD</b> 18:30</figcaption></figure>
-          <figure class="still still--wide"><img src="assets/still-osu-night.jpg" alt="Osu, Accra in YOLO at night with lit windows" loading="lazy" /><figcaption><b>Osu, Accra</b> 21:50</figcaption></figure>
+      <div class="hud" id="hud">
+        <div class="hud__top">
+          <div class="hud__needs" aria-label="Your needs">
+            <div class="need" style="--c:#f59e0b"><span>Food</span><i><b id="n-food" style="width:72%"></b></i></div>
+            <div class="need" style="--c:#22d3ee"><span>Energy</span><i><b id="n-energy" style="width:58%"></b></i></div>
+            <div class="need" style="--c:#4ade80"><span>Mood</span><i><b id="n-mood" style="width:86%"></b></i></div>
+            <div class="need" style="--c:#a5b4fc"><span>Clean</span><i><b id="n-clean" style="width:64%"></b></i></div>
+          </div>
+          <div class="hud__wallet"><span>Wallet</span><b id="wallet">GH₵ 1,240.50</b></div>
+          <div class="hud__cities" role="group" aria-label="Choose a neighbourhood">
+            <button class="is-on" data-city="osu">Osu</button>
+            <button data-city="yaba">Yaba</button>
+            <button data-city="nairobi">Nairobi</button>
+          </div>
         </div>
-        <p class="stills__note">Stills from the same engine that runs at the top of this page. Buildings and streets come from OpenStreetMap, and the light is calculated for each place and time.</p>
+        <div class="hud__clock">
+          <output id="timeOut">17:45</output>
+          <div class="hud__ruler">
+            <input type="range" id="timeRange" min="0" max="1439" value="1065" step="1" aria-label="Time of day in the scene" />
+            <div class="hud__ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+          </div>
+          <button id="syncTime" class="hud__now" aria-pressed="false">Live</button>
+        </div>
+        <p class="hud__cap" id="capInfo">Drag the clock. The sun moves for the real place.</p>
+      </div>
+    </section>
 
-        <div class="life">
-          <h3 class="life__title">What a day can hold</h3>
-          <dl class="life__list">
-            <div><dt>Work</dt><dd>Take a job, work your shifts, learn skills and get promoted. Hunger and a low mood cut what you earn.</dd></div>
-            <div><dt>Business</dt><dd>Register a company at the registrar's counter, hire staff, and open a shop or a restaurant.</dd></div>
-            <div><dt>Getting around</dt><dd>Walk, catch a trotro or a taxi, or buy a car and drive the real streets.</dd></div>
-            <div><dt>Community</dt><dd>Go to church or the mosque, attend weddings and funerals, and join festivals with your neighbours.</dd></div>
-            <div><dt>Politics</dt><dd>Vote in council elections, stand for a seat yourself, and follow real-world news.</dd></div>
-            <div><dt>Your phone</dt><dd>Messages, maps, mobile money and an app store. Meet other players, chat and send gifts.</dd></div>
-          </dl>
-          <dl class="specs">
-            <div><dt>Genre</dt><dd>Life simulation, open world, multiplayer</dd></div>
-            <div><dt>Runs on</dt><dd>Any modern browser on Android, iOS, Windows, macOS and Linux</dd></div>
-            <div><dt>Price</dt><dd>Free</dd></div>
-            <div><dt>Rent</dt><dd>Due every 7 real days</dd></div>
-          </dl>
+    <!-- YOLO -->
+    <section class="intro band" id="yolo">
+      <div class="wrap intro__grid">
+        <div>
+          <h2 class="logo-yolo">YOLO</h2>
+          <p class="intro__tag">You only live once. So live it twice.</p>
+        </div>
+        <div class="intro__copy">
+          <p>The neighbourhood you play in is the one that exists. Its streets and buildings come from OpenStreetMap. The sun sets when it sets there, markets open in the morning, and Sunday is Sunday.</p>
+          <p>You start with a room and a little money. Your needs only fall while you play, so you won't come back starving, but the city keeps its own time while you're away.</p>
+          <ul class="chips">
+            <li>Free</li><li>No download</li><li>Phones, tablets, computers</li><li>Multiplayer</li><li>16 places</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- 4. Places, as a timetable -->
-    <section class="places band band--paper" id="places">
-      <div class="wrap places__grid">
-        <div class="places__side">
-          <h2>Sixteen places, each on its own clock.</h2>
-          <p>Every city in YOLO keeps its local time. These are the times there right now, so you can see who is starting work and who is going to bed.</p>
+    <!-- A DAY IN YOLO: scroll through the day, the phone follows -->
+    <section class="day" id="day">
+      <div class="wrap">
+        <h2 class="day__title">A day in YOLO</h2>
+        <p class="day__sub">One player, one day in Osu. Scroll and the phone follows along. <span>Names and amounts are sample in-game content.</span></p>
+      </div>
+      <div class="wrap day__grid">
+        <div class="day__steps">
+          <article class="step is-on" data-i="0">
+            <p class="step__time">07:10</p>
+            <h3>Wake up hungry</h3>
+            <p>Food, energy, mood and cleanliness. Keep them up and you work better; let them slide and your pay falls. Rent is due every seven real days.</p>
+          </article>
+          <article class="step" data-i="1">
+            <p class="step__time">08:15</p>
+            <h3>Catch a trotro</h3>
+            <p>Walk, take a trotro or a taxi, or buy a car. The streets on your map are Osu's real streets, traced from OpenStreetMap.</p>
+          </article>
+          <article class="step" data-i="2">
+            <p class="step__time">11:30</p>
+            <h3>Work your shift</h3>
+            <p>Take a job, clock in, learn skills and get promoted. Hours are real hours, so a shift fits around your actual day.</p>
+          </article>
+          <article class="step" data-i="3">
+            <p class="step__time">15:40</p>
+            <h3>Run your own place</h3>
+            <p>Register a company at the registrar's counter, hire staff and open a shop or a restaurant. Other players are your customers.</p>
+          </article>
+          <article class="step" data-i="4">
+            <p class="step__time">18:25</p>
+            <h3>See your people</h3>
+            <p>Players in the same city see each other, chat, visit homes and send money or gifts. Go to church or the mosque, weddings and festivals.</p>
+          </article>
+          <article class="step" data-i="5">
+            <p class="step__time">21:40</p>
+            <h3>Have your say</h3>
+            <p>Vote in council elections, or stand for a seat yourself. Courts, councils and real-world news are all part of the city.</p>
+          </article>
         </div>
-        <div class="scroll">
-          <table class="table" id="placeTable">
-            <thead><tr><th>Time</th><th>Place</th><th class="hide-s">Country</th><th class="r">There now</th></tr></thead>
-            <tbody></tbody>
-          </table>
+
+        <div class="day__stage">
+          <div class="stage">
+            <img class="stage__img is-on" src="assets/day-1-wake.jpg" alt="Osu at 07:10 in YOLO" />
+            <img class="stage__img" src="assets/day-2-commute.jpg" alt="Osu at 08:15 in YOLO" loading="lazy" />
+            <img class="stage__img" src="assets/day-3-work.jpg" alt="Osu at 11:30 in YOLO" loading="lazy" />
+            <img class="stage__img" src="assets/day-4-business.jpg" alt="Osu at 15:40 in YOLO" loading="lazy" />
+            <img class="stage__img" src="assets/day-5-friends.jpg" alt="Osu at 18:25 in YOLO" loading="lazy" />
+            <img class="stage__img" src="assets/day-6-vote.jpg" alt="Osu at 21:40 in YOLO" loading="lazy" />
+            <p class="stage__cap"><b id="stageTime">07:10</b> Osu, Accra</p>
+
+            <div class="phone phone--stage">
+              <div class="phone__island"></div>
+              <div class="phone__bar"><span id="stagePhTime">07:10</span><svg class="phone__icons"><use href="#i-status"/></svg></div>
+
+              <!-- 0 Home -->
+              <div class="screen is-on" data-screen="0">
+                <p class="app__kick">Saturday · Osu</p>
+                <p class="app__h">Morning, Kofi</p>
+                <div class="needs-card">
+                  <div class="need need--lg" style="--c:#f59e0b"><span>Food</span><i><b style="width:31%"></b></i><em>31%</em></div>
+                  <div class="need need--lg" style="--c:#22d3ee"><span>Energy</span><i><b style="width:92%"></b></i><em>92%</em></div>
+                  <div class="need need--lg" style="--c:#4ade80"><span>Mood</span><i><b style="width:74%"></b></i><em>74%</em></div>
+                  <div class="need need--lg" style="--c:#a5b4fc"><span>Clean</span><i><b style="width:48%"></b></i><em>48%</em></div>
+                </div>
+                <div class="alert"><b>Rent due in 3 days</b><span>GH₵ 350.00 to your landlord</span></div>
+                <div class="apps">
+                  <span style="--a:#22c55e">Maps</span><span style="--a:#f59e0b">Work</span><span style="--a:#eab308">MoMo</span>
+                  <span style="--a:#3b82f6">Chat</span><span style="--a:#ef4444">Vote</span><span style="--a:#8b5cf6">Store</span>
+                </div>
+              </div>
+
+              <!-- 1 Maps -->
+              <div class="screen screen--map" data-screen="1">
+                <canvas id="mapCanvas" aria-label="Map of Osu's real streets with a trotro route"></canvas>
+                <div class="sheet">
+                  <p class="sheet__kick">Trotro · Circle to Oxford St</p>
+                  <p class="sheet__h">12 min <span>GH₵ 3.50</span></p>
+                  <p class="sheet__note"><i></i>Next trotro in 4 min</p>
+                </div>
+              </div>
+
+              <!-- 2 Work -->
+              <div class="screen" data-screen="2">
+                <p class="app__kick">Work</p>
+                <p class="app__h">Cashier, Level 3</p>
+                <p class="app__sub">Papaye, Oxford Street</p>
+                <div class="ring">
+                  <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="ring__bg"/><circle cx="60" cy="60" r="50" class="ring__fg" id="shiftRing"/></svg>
+                  <div><b id="shiftLeft">5h 30m</b><span>left on shift</span></div>
+                </div>
+                <div class="row"><span>Earned today</span><b class="money" id="earned">GH₵ 31.20</b></div>
+                <div class="row"><span>Customer service</span><b>64%</b></div>
+                <div class="row"><span>Mood bonus</span><b>Full pay</b></div>
+              </div>
+
+              <!-- 3 Business -->
+              <div class="screen" data-screen="3">
+                <p class="app__kick">Business</p>
+                <p class="app__h">Kofi's Kitchen Ltd</p>
+                <p class="app__sub">Restaurant · 3 staff · 4.6 rating</p>
+                <p class="big-money" id="sales">GH₵ 1,284.00</p>
+                <p class="app__sub">Sales today</p>
+                <div class="bars" aria-hidden="true">
+                  <i style="height:20%"></i><i style="height:34%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:70%"></i><i style="height:44%"></i><i style="height:52%"></i><i style="height:76%"></i><i class="is-now" style="height:58%"></i>
+                </div>
+                <div class="row"><span>Orders</span><b>96</b></div>
+                <div class="row"><span>Wages due Friday</span><b>GH₵ 420.00</b></div>
+              </div>
+
+              <!-- 4 Messages -->
+              <div class="screen screen--chat" data-screen="4">
+                <p class="app__kick">Messages</p>
+                <p class="app__h">Ama</p>
+                <div class="chat">
+                  <p class="msg">Wedding is at 4 on Saturday. You coming?</p>
+                  <p class="msg msg--me">Yes! I'll bring the gift 🎁</p>
+                  <p class="msg msg--money"><b>GH₵ 20.00</b>Ama sent you money for transport</p>
+                  <p class="msg">Kwame says service at 9 tomorrow, meet at the gate</p>
+                  <p class="msg msg--me">See you there</p>
+                </div>
+              </div>
+
+              <!-- 5 Vote -->
+              <div class="screen" data-screen="5">
+                <p class="app__kick">Council</p>
+                <p class="app__h">Osu ward election</p>
+                <p class="app__sub">Polls close at 22:00 · 1,204 votes in</p>
+                <div class="poll">
+                  <div><span>Efua M.</span><i><b style="--w:41%;--c:#3b82f6"></b></i><em>41%</em></div>
+                  <div class="is-you"><span>You</span><i><b style="--w:37%;--c:#d4af37"></b></i><em>37%</em></div>
+                  <div><span>Yaw B.</span><i><b style="--w:22%;--c:#94a3b8"></b></i><em>22%</em></div>
+                </div>
+                <div class="alert alert--gold"><b>48 votes behind</b><span>Ask your neighbours before 22:00</span></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. Developers -->
+    <!-- CITIES: a select screen -->
+    <section class="cities band" id="places">
+      <div class="wrap">
+        <div class="cities__head">
+          <h2>Choose where to live</h2>
+          <p>Sixteen places, each on its own clock. These are the real local times there right now.</p>
+        </div>
+        <ul class="tiles" id="tiles"></ul>
+      </div>
+    </section>
+
+    <!-- DEVELOPERS -->
     <section class="devs band" id="developers">
       <div class="wrap devs__grid">
         <div class="devs__copy">
-          <h2>Build on a living city.</h2>
+          <h2>Ship an app to every phone in the city.</h2>
           <p>Apps in YOLO are web pages that run on every player's in-game phone. Ride-hailing, delivery, bookings, loyalty points: build them with the SDK, test against sandbox data, then submit them to the in-game App Store.</p>
-          <a href="https://yologame.site/developers/" class="btn btn--line">Developer reference</a>
-        </div>
-        <figure class="code">
-          <figcaption>ride-app.js</figcaption>
+          <a href="https://yologame.site/developers/" class="btn btn--glass">Developer reference</a>
+          <figure class="code">
+            <figcaption>ride-app.js</figcaption>
 <pre><code><span class="c">// Book a ride on the real streets of a real city</span>
 <span class="k">const</span> [place] = <span class="k">await</span> Yolo.places.search(<span class="s">'hotel'</span>, { limit: 1 });
 <span class="k">const</span> quote = <span class="k">await</span> Yolo.rides.quote(place.point);
@@ -169,44 +290,73 @@
 
 Yolo.on(<span class="s">'trip'</span>, (t) =&gt; render(t));
 <span class="c">// accepted → arrived → in_progress → completed</span></code></pre>
-        </figure>
-      </div>
-    </section>
-
-    <!-- 6. How we work + questions -->
-    <section class="how band band--paper" id="approach">
-      <div class="wrap how__grid">
-        <div>
-          <h2>How we work</h2>
-          <dl class="ledger ledger--loose">
-            <div><dt>Free</dt><dd>Our games run in a browser on phones, tablets and computers. No download, no price tag.</dd></div>
-            <div><dt>Open data</dt><dd>Our cities come from OpenStreetMap, mapped by the people who know those streets best.</dd></div>
-            <div><dt>Moderated by people</dt><dd>Block anyone in one tap. Reports reach a moderator with the conversation, and we act on abuse within 24 hours. No gore, no explicit content.</dd></div>
-          </dl>
+          </figure>
         </div>
-        <div>
-          <h2>Questions</h2>
-          <div class="faq">
-            <details open><summary>Is YOLO free?</summary><p>Yes. It is free to play in a browser, on any device.</p></details>
-            <details><summary>Do I need to download anything?</summary><p>No. Make an account to keep your life and pick it up on any device.</p></details>
-            <details><summary>Can I play with friends?</summary><p>Yes. Players in the same city see each other, chat, visit each other's homes, share rides, and can send money or gifts.</p></details>
-            <details><summary>Is it suitable for everyone?</summary><p>YOLO is a game about everyday adult life. There is no gore and no explicit content.</p></details>
+        <div class="devs__phone">
+          <div class="phone">
+            <div class="phone__island"></div>
+            <div class="phone__bar"><span class="js-phtime">17:45</span><svg class="phone__icons"><use href="#i-status"/></svg></div>
+            <div class="screen is-on store">
+              <p class="app__kick">App Store</p>
+              <p class="app__h">Get around</p>
+              <div class="feat"><span class="feat__icon" style="--a:#22c55e"></span><div><b>Your ride app</b><span>Book rides on Osu's streets</span></div><em>Get</em></div>
+              <div class="trip">
+                <p class="trip__h">Trip to Labadi Beach Hotel</p>
+                <ol class="trip__steps" id="tripSteps"><li>accepted</li><li>arrived</li><li>in progress</li><li>completed</li></ol>
+              </div>
+              <p class="app__kick store__kick">Also in the store</p>
+              <div class="store__row"><span style="--a:#f59e0b"></span><div><b>Chop delivery</b><span>Food to your door</span></div></div>
+              <div class="store__row"><span style="--a:#3b82f6"></span><div><b>Tables</b><span>Restaurant bookings</span></div></div>
+              <div class="store__row"><span style="--a:#ef4444"></span><div><b>Stamps</b><span>Loyalty points</span></div></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 7. Play -->
+    <!-- STUDIO -->
+    <section class="studio band" id="studio">
+      <div class="wrap studio__grid">
+        <div>
+          <p class="studio__kick">The studio</p>
+          <h2>Buzz Innovations builds games out of the real world.</h2>
+        </div>
+        <div class="studio__copy">
+          <p>Most games invent their cities. We'd rather use yours. We build our worlds from open map data, light them with the real sun and run them on the local clock, so the street in the game is the street outside. YOLO is the first of those worlds.</p>
+          <div class="values">
+            <div><b>Free</b><span>Our games run in a browser on any device. No download, no price tag.</span></div>
+            <div><b>Open data</b><span>Our cities come from OpenStreetMap, mapped by the people who know those streets best.</span></div>
+            <div><b>Moderated by people</b><span>Block anyone in one tap. Reports reach a moderator, and we act on abuse within 24 hours. No gore, no explicit content.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap faq">
+        <h3>Questions</h3>
+        <details open><summary>Is YOLO free?</summary><p>Yes. It is free to play in a browser, on any device.</p></details>
+        <details><summary>Do I need to download anything?</summary><p>No. Make an account to keep your life and pick it up on any device.</p></details>
+        <details><summary>Can I play with friends?</summary><p>Yes. Players in the same city see each other, chat, visit each other's homes, share rides, and can send money or gifts.</p></details>
+        <details><summary>Is it suitable for everyone?</summary><p>YOLO is a game about everyday adult life. There is no gore and no explicit content.</p></details>
+      </div>
+    </section>
+
+    <!-- PLAY -->
     <section class="play band" id="play">
       <div class="wrap play__grid">
-        <h2>Start your second life.</h2>
         <div>
-          <p>Pick a city, get a room and a little money, and see where it goes. YOLO is free and runs in your browser.</p>
-          <div class="hero__ctas">
-            <a href="https://yologame.site/" class="btn btn--ink">Play YOLO free</a>
-            <a href="https://yologame.site/help/" class="btn btn--inkline">Help</a>
+          <h2>Start your second life.</h2>
+          <p>Pick a city, get a room and a little money, and see where it goes.</p>
+        </div>
+        <div class="newlife">
+          <p class="newlife__h">New life</p>
+          <div class="newlife__opts" role="group" aria-label="Pick a starting city">
+            <button class="is-on" data-start="Osu, Accra">Osu, Accra</button>
+            <button data-start="Yaba, Lagos">Yaba, Lagos</button>
+            <button data-start="Nairobi CBD">Nairobi CBD</button>
           </div>
-          <p class="play__mail">Support and press: <a href="mailto:fabila@buzzinnovations.co.uk">fabila@buzzinnovations.co.uk</a></p>
+          <div class="newlife__row"><span>Starting money</span><b>A little</b></div>
+          <div class="newlife__row"><span>Home</span><b>One room</b></div>
+          <a href="https://yologame.site/" class="btn btn--ink btn--big btn--block" id="startBtn">Start in Osu, Accra</a>
+          <p class="newlife__mail">Support and press: <a href="mailto:fabila@buzzinnovations.co.uk">fabila@buzzinnovations.co.uk</a></p>
         </div>
       </div>
     </section>
@@ -214,16 +364,17 @@ Yolo.on(<span class="s">'trip'</span>, (t) =&gt; render(t));
 
   <footer class="foot band">
     <div class="wrap foot__grid">
-      <div class="brand"><img src="assets/logo.png" alt="" width="28" height="28" /><span>Buzz Innovations Ltd</span></div>
+      <div class="brand"><img src="assets/logo.png" alt="" width="30" height="30" /><span>Buzz Innovations Ltd</span></div>
       <nav aria-label="Footer">
         <a href="https://yologame.site/">Play YOLO</a>
         <a href="https://yologame.site/about/">About</a>
         <a href="https://yologame.site/help/">Help</a>
         <a href="https://yologame.site/developers/">Developers</a>
+        <a href="mailto:fabila@buzzinnovations.co.uk">Contact</a>
         <a href="https://yologame.site/terms/">Terms</a>
         <a href="https://yologame.site/privacy/">Privacy</a>
       </nav>
-      <p>© <span id="year">2026</span> Buzz Innovations Ltd. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
+      <p>© <span id="year">2026</span> Buzz Innovations Ltd · fabila@buzzinnovations.co.uk · Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
     </div>
   </footer>
 

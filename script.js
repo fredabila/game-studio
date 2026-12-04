@@ -366,40 +366,111 @@
   })();
 
   /* ---------------------------------------------------------
-     2. Scene clock: city tabs and the 24-hour ruler
+     2. Local details per city (currency, transport, names)
+     --------------------------------------------------------- */
+  const LOCAL = {
+    osu:     { cur: "GH₵", ride: "Trotro", stop: "Circle", work: "Oxford Street", friend: "Ama", gift: 40, rent: 350, wallet: 1240.5 },
+    yaba:    { cur: "₦", ride: "Danfo", stop: "Sabo", work: "Herbert Macaulay Way", friend: "Tolu", gift: 5000, rent: 45000, wallet: 152400 },
+    nairobi: { cur: "KSh", ride: "Matatu", stop: "Kencom", work: "Moi Avenue", friend: "Wanjiru", gift: 400, rent: 3500, wallet: 12850 },
+  };
+  const money = (cur, v) => `${cur} ${v.toLocaleString("en-GB", { minimumFractionDigits: v < 10000 ? 2 : 0, maximumFractionDigits: 2 })}`;
+
+  /* ---------------------------------------------------------
+     3. Scene clock, city switch, HUD
      --------------------------------------------------------- */
   const range = $("#timeRange"), out = $("#timeOut"), syncBtn = $("#syncTime"), capInfo = $("#capInfo");
-  let heroKey = "osu", synced = false, syncTimer = null;
-  const setTime = (m) => { range.value = Math.round(m); out.textContent = fmt(m); World.setMinutes(+m); };
+  const walletEl = $("#wallet"), lockPlace = $("#lockPlace"), lockDate = $("#lockDate");
+  let heroKey = "osu", synced = false, syncTimer = null, wallet = LOCAL.osu.wallet;
+  const setTime = (m) => {
+    range.value = Math.round(m);
+    out.textContent = fmt(m);
+    $$(".js-phtime").forEach((el) => (el.textContent = fmt(m)));
+    World.setMinutes(+m);
+  };
   const caption = (data) => {
-    if (!data) { capInfo.textContent = "in the scene"; return; }
-    capInfo.textContent = `in the scene · ${data.b.length.toLocaleString("en-GB")} buildings and ${data.r.length.toLocaleString("en-GB")} streets from OpenStreetMap`;
+    if (data) capInfo.textContent = `${HERO_CITIES[heroKey].label}: ${data.b.length.toLocaleString("en-GB")} real buildings and ${data.r.length.toLocaleString("en-GB")} streets from OpenStreetMap. Drag the clock and the sun follows.`;
+  };
+  const showWallet = () => (walletEl.textContent = money(LOCAL[heroKey].cur, wallet));
+  const showDate = () => {
+    try { lockDate.textContent = new Intl.DateTimeFormat("en-GB", { timeZone: HERO_CITIES[heroKey].tz, weekday: "long", day: "numeric", month: "long" }).format(new Date()); } catch { /* keep default */ }
+    lockPlace.textContent = HERO_CITIES[heroKey].label;
   };
   const syncTick = () => setTime(zoned(HERO_CITIES[heroKey].tz).mins);
   const setSync = (on) => {
     synced = on;
     syncBtn.setAttribute("aria-pressed", on);
-    syncBtn.textContent = on ? `Showing local time in ${HERO_CITIES[heroKey].short}` : "Use local time";
     clearInterval(syncTimer);
     if (on) { syncTick(); syncTimer = setInterval(syncTick, 30000); }
   };
   range.addEventListener("input", () => { if (synced) setSync(false); setTime(+range.value); });
   syncBtn.addEventListener("click", () => setSync(!synced));
   setTime(+range.value);
+  showWallet(); showDate();
 
-  $$(".clock__cities button").forEach((b) => b.addEventListener("click", async () => {
+  $$(".hud__cities button").forEach((b) => b.addEventListener("click", async () => {
     const key = b.dataset.city;
     if (key === heroKey) return;
-    $$(".clock__cities button").forEach((x) => x.classList.toggle("is-on", x === b));
-    heroKey = key;
-    if (synced) setSync(true);
+    $$(".hud__cities button").forEach((x) => x.classList.toggle("is-on", x === b));
+    heroKey = key; wallet = LOCAL[key].wallet;
+    showWallet(); showDate();
+    if (synced) syncTick();
+    notifQueue = buildNotifs(key); notifIdx = 0; $("#notifs").innerHTML = ""; pushNotif(); pushNotif();
     try { caption(await World.setCity(key)); } catch { /* keep the previous city on screen */ }
   }));
 
   World.setCity("osu").then(caption).catch(() => {}).finally(() => World.start());
 
+  // Needs drain slowly while you watch; eating or sleeping tops them up
+  const needs = ["food", "energy", "mood", "clean"].map((k) => ({ el: $(`#n-${k}`), v: parseFloat($(`#n-${k}`).style.width) }));
+  setInterval(() => {
+    if (document.hidden) return;
+    needs.forEach((n) => {
+      n.v -= 0.6 + Math.random() * 1.2;
+      if (n.v < 18) n.v = 82 + Math.random() * 16;
+      n.el.style.width = `${n.v.toFixed(1)}%`;
+    });
+  }, 2200);
+
   /* ---------------------------------------------------------
-     3. Header turns solid once the page scrolls
+     4. Phone notifications in the hero
+     --------------------------------------------------------- */
+  const buildNotifs = (key) => {
+    const L = LOCAL[key];
+    return [
+      { a: "#eab308", app: "Mobile money", h: "Payment received", b: `${money(L.cur, L.gift)} from ${L.friend}`, gift: L.gift },
+      { a: "#f59e0b", app: "Work", h: "Shift starts at 09:00", b: `Cashier on ${L.work}. Leave by 08:40.` },
+      { a: "#22c55e", app: "Maps", h: `${L.ride} to ${L.work}`, b: `Next one from ${L.stop} in 4 min.` },
+      { a: "#3b82f6", app: "Messages", h: L.friend, b: "Wedding is at 4 on Saturday. You coming?" },
+      { a: "#f97316", app: "Home", h: "Rent due in 3 days", b: `${money(L.cur, L.rent)} to your landlord.` },
+      { a: "#ef4444", app: "Council", h: "Polls close at 22:00", b: "Your ward election. 1,204 votes in so far." },
+      { a: "#8b5cf6", app: "News", h: "Market day tomorrow", b: "Stalls open from 06:00." },
+    ];
+  };
+  const notifEl = $("#notifs");
+  let notifQueue = buildNotifs("osu"), notifIdx = 0, heroVisible = true;
+  const pushNotif = () => {
+    const n = notifQueue[notifIdx++ % notifQueue.length];
+    const li = document.createElement("li");
+    li.className = "notif";
+    li.style.setProperty("--a", n.a);
+    const h = document.createElement("p"); h.className = "notif__h";
+    h.textContent = n.app;
+    const t = document.createElement("small"); t.textContent = "now"; h.appendChild(t);
+    const b = document.createElement("p"); b.className = "notif__b";
+    const bh = document.createElement("b"); bh.textContent = n.h + " "; b.append(bh, n.b);
+    li.append(h, b);
+    $$(".notif small", notifEl).forEach((s, i) => (s.textContent = `${(i + 1) * 3}m ago`));
+    notifEl.prepend(li);
+    while (notifEl.children.length > 4) notifEl.lastElementChild.remove();
+    if (n.gift) { wallet += n.gift; showWallet(); }
+  };
+  pushNotif(); pushNotif();
+  const heroObs = new IntersectionObserver(([en]) => (heroVisible = en.isIntersecting));
+  heroObs.observe($(".hero"));
+  if (!reduceMotion) setInterval(() => { if (heroVisible && !document.hidden) pushNotif(); }, 3600);
+
+  /* ---------------------------------------------------------
+     5. Header turns solid once the page scrolls
      --------------------------------------------------------- */
   const topBar = $(".top");
   const onScroll = () => topBar.classList.toggle("is-solid", scrollY > 40);
@@ -407,25 +478,150 @@
   onScroll();
 
   /* ---------------------------------------------------------
-     4. Places timetable with live local times
+     6. A day in YOLO: steps drive the stage and the phone
+     --------------------------------------------------------- */
+  const steps = $$(".step"), stageImgs = $$(".stage__img"), screens = $$(".day .screen");
+  const stageTime = $("#stageTime"), stagePh = $("#stagePhTime");
+  let dayIdx = -1;
+  const setStep = (i) => {
+    if (i === dayIdx) return;
+    dayIdx = i;
+    steps.forEach((s, k) => s.classList.toggle("is-on", k === i));
+    stageImgs.forEach((im, k) => im.classList.toggle("is-on", k === i));
+    screens.forEach((s) => s.classList.toggle("is-on", +s.dataset.screen === i));
+    const t = steps[i].querySelector(".step__time").textContent;
+    stageTime.textContent = t; stagePh.textContent = t;
+    if (i === 1) drawMap(); else stopMap();
+  };
+  const stepObs = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) setStep(+en.target.dataset.i); }), { rootMargin: "-45% 0px -45% 0px" });
+  steps.forEach((s) => stepObs.observe(s));
+
+  // Work: shift ring and pay tick along
+  const ring = $("#shiftRing"), shiftLeft = $("#shiftLeft"), earnedEl = $("#earned"), salesEl = $("#sales");
+  let shift = 0.31, earned = 31.2, sales = 1284;
+  setInterval(() => {
+    if (document.hidden) return;
+    shift = shift >= 1 ? 0 : shift + 0.004;
+    earned = shift === 0 ? 0 : earned + 0.35;
+    const left = Math.round((1 - shift) * 480);
+    ring.style.strokeDashoffset = (314.16 * (1 - shift)).toFixed(1);
+    shiftLeft.textContent = `${Math.floor(left / 60)}h ${String(left % 60).padStart(2, "0")}m`;
+    earnedEl.textContent = money("GH₵", earned);
+    if (Math.random() < 0.4) { sales += 6 + Math.round(Math.random() * 40); salesEl.textContent = money("GH₵", sales); }
+  }, 1000);
+
+  // Maps: Osu's real streets from the same OpenStreetMap data as the hero
+  const mapCv = $("#mapCanvas");
+  let mapRaf = 0, mapT = 0;
+  function drawMap() {
+    const data = window.YOLO_CITIES && window.YOLO_CITIES.osu;
+    if (!data || !mapCv.clientWidth) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = mapCv.clientWidth, H = mapCv.clientHeight;
+    mapCv.width = W * dpr; mapCv.height = H * dpr;
+    const ctx = mapCv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const span = 700, s = Math.max(W, H) / span, cx = W / 2, cy = H * 0.4;
+    const P = (x, z) => [cx + x * s, cy + z * s];
+    const lines = data.r.map((r) => { const l = []; for (let i = 1; i < r.length; i += 2) l.push(P(r[i], r[i + 1])); return [r[0], l]; });
+    let route = null, best = 0;
+    lines.forEach(([c, l]) => {
+      if (c < 1) return;
+      let len = 0; for (let i = 1; i < l.length; i++) len += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]);
+      const mid = l[Math.floor(l.length / 2)], onScreen = mid[0] > 0 && mid[0] < W && mid[1] > 0 && mid[1] < H;
+      if (onScreen && len > best) { best = len; route = l; }
+    });
+    const stroke = (l, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); l.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
+    const frame = () => {
+      ctx.fillStyle = "#eef1f4"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#dde2e8";
+      data.b.forEach((b) => {
+        ctx.beginPath();
+        for (let i = 2; i < b.length; i += 2) { const [x, y] = P(b[i] / 10, b[i + 1] / 10); i === 2 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+        ctx.fill();
+      });
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      lines.forEach(([c, l]) => stroke(l, (c >= 1 ? 7 : 4) * Math.min(1.4, s * 2.4), "#cfd5dd"));
+      lines.forEach(([c, l]) => stroke(l, (c >= 1 ? 5 : 2.6) * Math.min(1.4, s * 2.4), c >= 3 ? "#fde68a" : "#ffffff"));
+      if (route) {
+        stroke(route, 6, "#3b82f6");
+        let total = 0; const seg = [];
+        for (let i = 1; i < route.length; i++) { const d = Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]); seg.push(d); total += d; }
+        let d = (mapT * 40) % total, i = 0;
+        while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
+        const f = seg[i] ? d / seg[i] : 0, x = lerp(route[i][0], route[i + 1][0], f), y = lerp(route[i][1], route[i + 1][1], f);
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill();
+        ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
+        const [ex, ey] = route[route.length - 1];
+        ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(ex, ey, 7, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = "rgba(15,23,42,.55)"; ctx.font = "600 10px system-ui, sans-serif"; ctx.fillText("© OpenStreetMap contributors", 8, 14);
+    };
+    cancelAnimationFrame(mapRaf);
+    let last = performance.now();
+    const loop = (now) => { mapT += (now - last) / 1000; last = now; frame(); if (!reduceMotion) mapRaf = requestAnimationFrame(loop); };
+    mapRaf = requestAnimationFrame(loop);
+  }
+  function stopMap() { cancelAnimationFrame(mapRaf); }
+
+  /* ---------------------------------------------------------
+     7. Cities: a select screen with live local skies
      --------------------------------------------------------- */
   const COUNTRY = {
     "Africa/Accra": "Ghana", "Africa/Lagos": "Nigeria", "Africa/Nairobi": "Kenya", "Africa/Johannesburg": "South Africa",
     "Africa/Dakar": "Senegal", "Africa/Cairo": "Egypt", "Europe/London": "United Kingdom", "Europe/Paris": "France",
     "America/New_York": "United States", "Asia/Kolkata": "India", "America/Sao_Paulo": "Brazil", "Asia/Tokyo": "Japan",
   };
-  const partOfDay = (h) => h < 5 ? ["Night", "is-night"] : h < 7 ? ["Dawn", "is-dusk"] : h < 12 ? ["Morning", "is-day"]
-    : h < 17 ? ["Afternoon", "is-day"] : h < 19 ? ["Evening", "is-dusk"] : ["Night", "is-night"];
-  const tbody = $("#placeTable tbody");
-  tbody.innerHTML = PLACES.map(([n, c, tz]) =>
-    `<tr data-tz="${tz}"><td class="t-time">--:--</td><td class="t-place">${n}${c ? `<small>${c}</small>` : ""}</td><td class="t-country hide-s">${COUNTRY[tz] || ""}</td><td class="t-now r"><i></i><span></span></td></tr>`).join("");
-  const tickPlaces = () => $$("tr", tbody).forEach((tr) => {
-    const z = zoned(tr.dataset.tz), [word, cls] = partOfDay(z.h + z.m / 60), now = tr.querySelector(".t-now");
-    tr.querySelector(".t-time").textContent = z.text;
-    now.className = `t-now r ${cls}`;
-    now.querySelector("span").textContent = word;
+  const SKY = {
+    night: ["#0b1430", "#1d2b55", "#e6ecff", "Night"], dawn: ["#33406f", "#f4a25b", "#fff7e6", "Sunrise"],
+    day: ["#4f8fd6", "#b9dbff", "#0b1120", "Day"], dusk: ["#2b2f5e", "#f08a4b", "#fff7e6", "Sunset"],
+  };
+  const skyFor = (h) => h < 5.5 || h >= 19.5 ? "night" : h < 7.5 ? "dawn" : h < 17 ? "day" : "dusk";
+  const tilesEl = $("#tiles");
+  const skyline = (seed) => {
+    let s = seed, x = 0, out = "";
+    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    while (x < 240) { const w = 10 + rnd() * 22, h = 18 + rnd() * 62; out += `<rect x="${x.toFixed(1)}" y="${(210 - h).toFixed(1)}" width="${(w - 2).toFixed(1)}" height="${h.toFixed(1)}"/>`; x += w; }
+    return out;
+  };
+  tilesEl.innerHTML = PLACES.map(([n, c, tz], i) => `
+    <li class="tile" data-tz="${tz}">
+      <svg viewBox="0 0 240 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <circle class="tile__sun" cx="120" cy="100" r="14"/>
+        <g class="tile__city">${skyline(i * 7919 + 13)}</g>
+      </svg>
+      <p class="tile__time">--:--</p><p class="tile__part"></p>
+      <p class="tile__name">${n}<small>${c ? c + ", " : ""}${COUNTRY[tz] || ""}</small></p>
+    </li>`).join("");
+  const tickTiles = () => $$(".tile", tilesEl).forEach((li) => {
+    const z = zoned(li.dataset.tz), h = z.h + z.m / 60, k = skyFor(h), [s1, s2, fg, word] = SKY[k];
+    li.style.setProperty("--s1", s1); li.style.setProperty("--s2", s2); li.style.setProperty("--fg", fg);
+    li.querySelector(".tile__time").textContent = z.text;
+    li.querySelector(".tile__part").textContent = word;
+    const sun = li.querySelector(".tile__sun"), night = k === "night";
+    const f = night ? ((h + 24 - 19.5) % 24) / 10 : (h - 5.5) / 14;
+    sun.setAttribute("cx", (20 + clamp(f, 0, 1) * 200).toFixed(1));
+    sun.setAttribute("cy", (150 - Math.sin(clamp(f, 0, 1) * Math.PI) * 110).toFixed(1));
+    sun.setAttribute("fill", night ? "#e8ecf8" : k === "day" ? "#fff6c9" : "#ffd27a");
+    li.querySelector(".tile__city").setAttribute("fill", night ? "#060a18" : k === "day" ? "#2c4a73" : "#2a1f3d");
+    li.querySelector(".tile__city").setAttribute("opacity", night ? "1" : ".85");
   });
-  tickPlaces(); setInterval(tickPlaces, 15000);
+  tickTiles(); setInterval(tickTiles, 30000);
+
+  /* ---------------------------------------------------------
+     8. Developers: the sample trip moves through its states
+     --------------------------------------------------------- */
+  const tripLis = $$("#tripSteps li");
+  let tripI = 0;
+  setInterval(() => { tripI = (tripI + 1) % (tripLis.length + 1); tripLis.forEach((li, k) => li.classList.toggle("is-done", k < tripI)); }, 1400);
+
+  /* ---------------------------------------------------------
+     9. New life card
+     --------------------------------------------------------- */
+  const startBtn = $("#startBtn");
+  $$(".newlife__opts button").forEach((b) => b.addEventListener("click", () => {
+    $$(".newlife__opts button").forEach((x) => x.classList.toggle("is-on", x === b));
+    startBtn.textContent = `Start in ${b.dataset.start}`;
+  }));
 
   $("#year").textContent = new Date().getFullYear();
 })();
