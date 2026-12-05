@@ -110,14 +110,15 @@
           vec3 d = normalize(vDir);
           float y = max(d.y, 0.0);
           vec3 col = mix(uHor, uZen, pow(y, 0.55));
-          col = mix(col, uHor*0.55, smoothstep(0.0, -0.25, d.y));
           float s = max(dot(d, normalize(uSun)), 0.0);
-          col += uSunCol * (pow(s, 6.0)*0.18 + pow(s, 64.0)*0.5 + pow(s, 2400.0)*30.0);
+          col += uSunCol * (pow(s, 6.0)*0.18*smoothstep(-0.01, 0.2, d.y) + pow(s, 64.0)*0.5 + pow(s, 2400.0)*30.0);
           float st = hash(floor(d*520.0));
           col += vec3(0.9,0.92,1.0) * smoothstep(0.9975, 1.0, st) * uNight * smoothstep(0.05, 0.3, d.y) * 2.0;
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
           #include <encodings_fragment>
+          // fog is mixed after tone mapping, so fade into the raw haze colour at the horizon to hide the seam
+          gl_FragColor.rgb = mix(uHor, gl_FragColor.rgb, smoothstep(-0.01, 0.16, d.y));
         }`,
     }));
     sky.renderOrder = -1;
@@ -135,7 +136,7 @@
     scene.add(sun, sun.target);
 
     // Ground
-    const groundMat = new T.MeshStandardMaterial({ color: 0x4a423d, roughness: 1 });
+    const groundMat = new T.MeshStandardMaterial({ color: new T.Color(0x7a5140).convertSRGBToLinear(), roughness: 1 });
     const ground = new T.Mesh(new T.CircleGeometry(4000, 64), groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
@@ -162,7 +163,7 @@
           totalEmissiveRadiance += uNight * wall * win * on * wc * 2.2;
           totalEmissiveRadiance += vGlow * vec3(0.83, 0.62, 0.2) * (0.3 + 2.0 * uNight);`);
     };
-    const roadMat = new T.MeshStandardMaterial({ color: 0x5a5560, roughness: 1, emissive: 0x000000, polygonOffset: true, polygonOffsetFactor: -2 });
+    const roadMat = new T.MeshStandardMaterial({ color: new T.Color(0x45434a).convertSRGBToLinear(), roughness: 1, emissive: 0x000000, polygonOffset: true, polygonOffsetFactor: -2 });
 
     // Players moving along the streets
     const AGENTS = 260;
@@ -175,8 +176,14 @@
     const tmpM = new T.Matrix4();
 
     let cityGroup = null, cityKey = null;
-    const palette = [0xd8c9b3, 0xc9a184, 0xbdb6aa, 0xe4d8c4, 0xa98f7a, 0xcdbfcf, 0xd4b98f, 0xb9a89a].map((c) => new T.Color(c));
-    const shopCol = new T.Color(0xead8c0), holyCol = new T.Color(0xf3efe8);
+    // Painted walls and tin or tile roofs, the way these neighbourhoods actually look
+    const palette = [0xeadcc2, 0xf1ece2, 0xd9a066, 0xc8734f, 0xe9c7a0, 0xa9c4bb, 0x9cbcd6, 0xe2b09a, 0xeadcc2, 0xf1ece2, 0xd8b884, 0xc9d3c3].map((c) => new T.Color(c).convertSRGBToLinear());
+    const roofs = [0x8e4a32, 0x9aa0a6, 0x6e5a50, 0xb05a3a, 0x7d8a8f, 0x8e4a32, 0xa7a9a6].map((c) => new T.Color(c).convertSRGBToLinear());
+    const shopCol = new T.Color(0xf0d9a8).convertSRGBToLinear(), holyCol = new T.Color(0xf6f2ea).convertSRGBToLinear();
+    const leafCols = [0x3f6b35, 0x4d7a3a, 0x355c2f, 0x5b8a41, 0x2f5530].map((c) => new T.Color(c).convertSRGBToLinear());
+    const treeMat = new T.MeshStandardMaterial({ roughness: 1, flatShading: true });
+    const treeGeo = new T.IcosahedronGeometry(1, 1);
+    const TREES = 1600;
 
     function buildCity(data) {
       const pos = [], col = [], glow = [];
@@ -193,12 +200,13 @@
         const base = kind === 1 ? holyCol : kind === 2 ? shopCol : palette[(bi * 7919) % palette.length];
         const g = kind === 1 ? 1 : 0;
         c.copy(base).multiplyScalar(0.88 + ((bi * 2654435761) % 100) / 100 * 0.18);
-        const roofC = c.clone().multiplyScalar(0.82);
+        const roofC = kind === 1 ? holyCol.clone().multiplyScalar(0.9) : roofs[(bi * 104729) % roofs.length].clone().multiplyScalar(0.9 + ((bi * 31) % 20) / 100);
+        const foot = c.clone().multiplyScalar(0.58);
         for (let i = 0; i < pts.length; i++) {
           const a = pts[i], q = pts[(i + 1) % pts.length];
-          // (a0, b1, b0) and (a0, a1, b1) face outward for a positive-area ring
-          pushV(a[0], 0, a[1], c, g); pushV(q[0], h, q[1], c, g); pushV(q[0], 0, q[1], c, g);
-          pushV(a[0], 0, a[1], c, g); pushV(a[0], h, a[1], c, g); pushV(q[0], h, q[1], c, g);
+          // (a0, b1, b0) and (a0, a1, b1) face outward for a positive-area ring; walls darken toward the ground
+          pushV(a[0], 0, a[1], foot, g); pushV(q[0], h, q[1], c, g); pushV(q[0], 0, q[1], foot, g);
+          pushV(a[0], 0, a[1], foot, g); pushV(a[0], h, a[1], c, g); pushV(q[0], h, q[1], c, g);
         }
         const tris = T.ShapeUtils.triangulateShape(pts.map((p) => new T.Vector2(p[0], p[1])), []);
         tris.forEach(([i0, i1, i2]) => {
@@ -236,8 +244,35 @@
       const roads = new T.Mesh(rgeo, roadMat);
       roads.receiveShadow = true;
 
+      // Street trees: canopies set back from the kerb, a few per block
+      const trees = new T.InstancedMesh(treeGeo, treeMat, TREES);
+      const tm = new T.Matrix4(), tq = new T.Quaternion(), tv = new T.Vector3(), ts = new T.Vector3();
+      let tn = 0, seed = 12345;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      data.r.forEach((r) => {
+        const w = widths[r[0]] / 2;
+        for (let i = 1; i < r.length - 2 && tn < TREES; i += 2) {
+          const ax = r[i], az = r[i + 1], bx = r[i + 2], bz = r[i + 3];
+          const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1;
+          for (let d = 6; d < L && tn < TREES; d += 11 + rnd() * 16) {
+            if (rnd() > 0.42) continue;
+            const side = rnd() < 0.5 ? 1 : -1, off = w + 2.5 + rnd() * 3, f = d / L;
+            const rad = 2.6 + rnd() * 3.4;
+            tv.set(ax + dx * f - dz / L * off * side, rad * 0.9 + 1.5 + rnd() * 2, az + dz * f + dx / L * off * side);
+            ts.set(rad, rad * (0.8 + rnd() * 0.35), rad);
+            tq.setFromAxisAngle(new T.Vector3(0, 1, 0), rnd() * 6.28);
+            tm.compose(tv, tq, ts);
+            trees.setMatrixAt(tn, tm);
+            trees.setColorAt(tn, leafCols[(rnd() * leafCols.length) | 0].clone().multiplyScalar(0.85 + rnd() * 0.3));
+            tn++;
+          }
+        }
+      });
+      trees.count = tn;
+      trees.castShadow = true; trees.receiveShadow = true;
+
       const group = new T.Group();
-      group.add(roads, mesh);
+      group.add(roads, mesh, trees);
       agentState = [];
       if (roadLines.length) {
         for (let i = 0; i < AGENTS; i++) {
@@ -272,8 +307,8 @@
 
     // Lighting for a sun direction
     const C = (r, g, b) => new T.Color(r, g, b);
-    const horDay = C(0.62, 0.72, 0.88), horNight = C(0.015, 0.025, 0.06), horDusk = C(1.0, 0.58, 0.3);
-    const zenDay = C(0.16, 0.32, 0.68), zenNight = C(0.003, 0.008, 0.03), zenDusk = C(0.07, 0.12, 0.3);
+    const horDay = C(0.72, 0.8, 0.9), horNight = C(0.035, 0.055, 0.12), horDusk = C(1.0, 0.58, 0.3);
+    const zenDay = C(0.09, 0.22, 0.6), zenNight = C(0.003, 0.008, 0.03), zenDusk = C(0.07, 0.12, 0.3);
     const sunLow = C(1.0, 0.42, 0.18), sunHigh = C(1.0, 0.94, 0.86);
     function applySun(v) {
       const e = v.y;
@@ -288,11 +323,11 @@
       skyU.uSun.value.set(v.x, v.y, v.z);
       skyU.uNight.value = night;
       sun.color.copy(sc);
-      sun.intensity = 3.2 * smooth(-0.02, 0.1, e);
+      sun.intensity = 3.0 * smooth(-0.02, 0.1, e);
       sun.position.set(v.x * 1200, Math.max(v.y, 0.02) * 1200, v.z * 1200);
       hemi.color.copy(zen.clone().lerp(hor, 0.4));
       hemi.groundColor.setRGB(0.22, 0.17, 0.14).multiplyScalar(0.3 + day);
-      hemi.intensity = 0.25 + 0.55 * day;
+      hemi.intensity = 0.22 + 0.38 * day;
       scene.fog.color.copy(hor);
       scene.fog.near = lerp(200, 420, day); scene.fog.far = lerp(1300, 1900, day);
       nightU.value = night;
@@ -580,27 +615,35 @@
   const skyline = (seed) => {
     let s = seed, x = 0, out = "";
     const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    while (x < 240) { const w = 10 + rnd() * 22, h = 18 + rnd() * 62; out += `<rect x="${x.toFixed(1)}" y="${(210 - h).toFixed(1)}" width="${(w - 2).toFixed(1)}" height="${h.toFixed(1)}"/>`; x += w; }
-    return out;
+    let win = "", stars = "";
+    while (x < 240) {
+      const w = 10 + rnd() * 22, h = 18 + rnd() * 62, top = 210 - h;
+      out += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${(w - 2).toFixed(1)}" height="${h.toFixed(1)}"/>`;
+      for (let wy = top + 5; wy < 200; wy += 7) for (let wx = x + 3; wx < x + w - 5; wx += 5) if (rnd() < 0.38) win += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="2" height="3"/>`;
+      x += w;
+    }
+    for (let i = 0; i < 18; i++) stars += `<circle cx="${(rnd() * 240).toFixed(1)}" cy="${(rnd() * 110).toFixed(1)}" r="${(0.5 + rnd() * 0.8).toFixed(2)}"/>`;
+    return `<g class="tile__stars" fill="#fff">${stars}</g><g class="tile__city">${out}</g><g class="tile__win" fill="#ffd68a">${win}</g>`;
   };
   tilesEl.innerHTML = PLACES.map(([n, c, tz], i) => `
     <li class="tile" data-tz="${tz}">
       <svg viewBox="0 0 240 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <circle class="tile__sun" cx="120" cy="100" r="14"/>
-        <g class="tile__city">${skyline(i * 7919 + 13)}</g>
+        ${skyline(i * 7919 + 13)}
       </svg>
       <p class="tile__time">--:--</p><p class="tile__part"></p>
       <p class="tile__name">${n}<small>${c ? c + ", " : ""}${COUNTRY[tz] || ""}</small></p>
     </li>`).join("");
   const tickTiles = () => $$(".tile", tilesEl).forEach((li) => {
     const z = zoned(li.dataset.tz), h = z.h + z.m / 60, k = skyFor(h), [s1, s2, fg, word] = SKY[k];
+    li.classList.toggle("is-night", k === "night"); li.classList.toggle("is-dusk", k === "dusk" || k === "dawn");
     li.style.setProperty("--s1", s1); li.style.setProperty("--s2", s2); li.style.setProperty("--fg", fg);
     li.querySelector(".tile__time").textContent = z.text;
     li.querySelector(".tile__part").textContent = word;
     const sun = li.querySelector(".tile__sun"), night = k === "night";
     const f = night ? ((h + 24 - 19.5) % 24) / 10 : (h - 5.5) / 14;
-    sun.setAttribute("cx", (20 + clamp(f, 0, 1) * 200).toFixed(1));
-    sun.setAttribute("cy", (150 - Math.sin(clamp(f, 0, 1) * Math.PI) * 110).toFixed(1));
+    sun.setAttribute("cx", (40 + clamp(f, 0, 1) * 170).toFixed(1));
+    sun.setAttribute("cy", (165 - Math.sin(clamp(f, 0, 1) * Math.PI) * 88).toFixed(1));
     sun.setAttribute("fill", night ? "#e8ecf8" : k === "day" ? "#fff6c9" : "#ffd27a");
     li.querySelector(".tile__city").setAttribute("fill", night ? "#060a18" : k === "day" ? "#2c4a73" : "#2a1f3d");
     li.querySelector(".tile__city").setAttribute("opacity", night ? "1" : ".85");
